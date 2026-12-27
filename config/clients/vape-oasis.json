@@ -1,0 +1,308 @@
+{
+ "client": "Vape Oasis",
+ "kind": "shop",
+ "title": "Website checklist",
+ "minutes": 15,
+ "steps": [
+  {
+   "id": "files",
+   "title": "Your files",
+   "minutes": 2,
+   "talk": "Start with your logo. Short on time? Your logo and opening hours are enough for now. Everything here is optional.",
+   "fields": [
+    {
+     "id": "f_logo",
+     "type": "files",
+     "label": "Your logo",
+     "help": "The original design file is best: AI, EPS, CDR, SVG or PDF. A large PNG also works."
+    },
+    {
+     "id": "f_slides",
+     "type": "files",
+     "label": "Slides, specials and promo artwork",
+     "help": "Banners, posters, flyers or social posts you want on the site."
+    },
+    {
+     "id": "f_photos",
+     "type": "files",
+     "label": "Store and team photos",
+     "help": "Straight from your phone is fine."
+    },
+    {
+     "id": "f_products",
+     "type": "files",
+     "label": "Product photos",
+     "help": "Only if you have better ones than your current site. We'll pull your product list together with you."
+    },
+    {
+     "id": "f_other",
+     "type": "files",
+     "label": "Anything else",
+     "help": "Brand guide, videos, supplier logos, policies."
+    }
+   ]
+  },
+  {
+   "id": "business",
+   "title": "Your stores",
+   "minutes": 3,
+   "talk": "We filled in what's on your current site. Fix anything that's wrong.",
+   "fields": [
+    {
+     "id": "brand_name",
+     "type": "single",
+     "label": "How should your name appear?",
+     "options": [
+      "Vape Oasis",
+      "The Vape Oasis"
+     ],
+     "other": true
+    },
+    {
+     "id": "stores",
+     "type": "stores",
+     "label": "Your three stores",
+     "default": [
+      {
+       "name": "Centurion",
+       "address": "Shop 7 Galway Centre, 295 Galway Avenue, Bronberrick, Centurion",
+       "phone": "066 270 6986",
+       "email": "centurion@vapeoasis.co.za",
+       "whatsapp": "",
+       "weekday": "",
+       "saturday": "",
+       "sunday": "",
+       "confirmed": ""
+      },
+      {
+       "name": "Kempton Park",
+       "address": "Shop 3, Allen Glen Shopping Centre, 9 Cactus Avenue, Allen Grove, Kempton Park",
+       "phone": "072 914 3734",
+       "email": "kempton@vapeoasis.co.za",
+       "whatsapp": "",
+       "weekday": "",
+       "saturday": "",
+       "sunday": "",
+       "confirmed": ""
+      },
+      {
+       "name": "Waterglen",
+       "address": "Shop 24A, Waterglen Shopping Centre, 420 Mendelssohn St, Waterkloof, Pretoria",
+       "phone": "072 259 5956",
+       "email": "waterglen@vapeoasis.co.za",
+       "whatsapp": "",
+       "weekday": "",
+       "saturday": "",
+       "sunday": "",
+       "confirmed": ""
+      }
+     ]
+    },
+    {
+     "id": "launch",
+     "type": "single",
+     "label": "When would you like the site live?",
+     "options": [
+      "As soon as possible",
+      "Within 1 month",
+      "Within 2 to 3 months",
+      "No rush"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "look",
+   "title": "Look and feel",
+   "minutes": 2,
+   "talk": "Go with your gut here. We'll design from what you pick.",
+   "fields": [
+    {
+     "id": "mood",
+     "type": "multi",
+     "label": "Pick up to three words for the site",
+     "max": 3,
+     "options": [
+      "Clean",
+      "Bold",
+      "Premium",
+      "Fun",
+      "Dark and moody",
+      "Bright",
+      "Minimal",
+      "Street"
+     ]
+    },
+    {
+     "id": "background",
+     "type": "single",
+     "label": "Dark or light background?",
+     "options": [
+      "Dark",
+      "Light",
+      "You choose"
+     ]
+    },
+    {
+     "id": "colours",
+     "type": "text",
+     "label": "Colours to use or avoid",
+     "placeholder": "Use our teal, avoid red",
+     "maxLength": 300
+    },
+    {
+     "id": "styles",
+     "type": "gallery",
+     "label": "Which of these feel right?",
+     "help": "Tap any you like. Tap the corner to see it bigger.",
+     "maxPicks": 6,
+     "maxLinks": 5,
+     "why": [
+      "Colours",
+      "Layout",
+      "Photos",
+      "Fonts",
+      "Overall feel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "title": "Home page",
+   "minutes": 1,
+   "talk": "These are the big slides people see first. One is enough to start.",
+   "fields": [
+    {
+     "id": "slides",
+     "type": "slides",
+     "label": "What should your slides say?",
+     "help": "For example: \"Summer specials, 20% off pod kits\". One is enough to start.",
+     "maxItems": 5
+    },
+    {
+     "id": "home_sections",
+     "type": "multi",
+     "label": "What goes below the slides?",
+     "options": [
+      "New arrivals",
+      "Best sellers",
+      "Specials",
+      "Shop by brand",
+      "Shop by category",
+      "Find a store",
+      "About us"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "till",
+   "title": "Products and Till",
+   "minutes": 1,
+   "talk": "You'll manage products once, in Till, and the website follows. Tell us how it should behave.",
+   "fields": [
+    {
+     "id": "show_products",
+     "type": "single",
+     "label": "Which products go online?",
+     "options": [
+      "Everything in Till",
+      "Only the ones we choose",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "menu",
+     "type": "single",
+     "label": "Keep your current menu?",
+     "help": "Devices, Atomisers, E-Liquids, Disposables, Pouches, Coils & Pods, Accessories",
+     "options": [
+      "Keep it",
+      "Change it",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "stock_from",
+     "type": "multi",
+     "label": "Which stores' stock sells online?",
+     "options": [
+      "Centurion",
+      "Kempton Park",
+      "Waterglen",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "sold_out",
+     "type": "single",
+     "label": "When something sells out",
+     "options": [
+      "Show it as sold out",
+      "Hide it",
+      "Offer \"notify me\"",
+      "Not sure"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "title": "Orders and policies",
+   "minutes": 2,
+   "talk": "Last one. No passwords or bank details needed: we'll sort out Bob Pay and the courier with you later.",
+   "fields": [
+    {
+     "id": "pay_methods",
+     "type": "multi",
+     "label": "How can customers pay online?",
+     "options": [
+      "Card",
+      "Instant EFT",
+      "Manual EFT",
+      "Pay in store on collection",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "age_check",
+     "type": "multi",
+     "label": "How do you check online buyers are 18 or older?",
+     "options": [
+      "Tick box on the site",
+      "ID number at checkout",
+      "ID checked on delivery",
+      "We don't yet",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "anything",
+     "type": "textarea",
+     "label": "Anything else we should know?",
+     "maxLength": 3000,
+     "help": "Including anything that bugs you about your current site."
+    }
+   ]
+  }
+ ],
+ "later": [
+  "What annoys you about your current site?",
+  "Brands or products to push",
+  "Anything that must never appear online?",
+  "Which store packs online orders?",
+  "Who gets told about new orders?",
+  "Device warranty period",
+  "Registered company name and VAT number",
+  "Who looks after vapeoasis.co.za and your email?",
+  "Your story in a line or two",
+  "Who signs off the design?",
+  "How often do your specials change?",
+  "If store prices differ, which one shows online?",
+  "What do you charge for delivery?",
+  "Can customers collect in store?",
+  "Product list export from Shopify",
+  "Social media links"
+ ]
+}

@@ -1,0 +1,18 @@
+[
+  {"id": "quiet-skincare", "name": "Mistbelt", "style": "Clean, quiet, lots of white space", "tags": ["shop"], "w": 1200, "h": 2074},
+  {"id": "loud-streetwear", "name": "Rumoer", "style": "Bold, loud, giant letters", "tags": ["shop"], "w": 1200, "h": 2174},
+  {"id": "friendly-plumber", "name": "Tapson & Daughter", "style": "Friendly, local, cheerful cartoon", "tags": ["service"], "w": 1200, "h": 2041},
+  {"id": "dark-gym", "name": "Ysterhuis", "style": "Dark, strong, premium", "tags": ["service"], "w": 1200, "h": 2202},
+  {"id": "neon-vape", "name": "Nagwolk", "style": "Dark, neon, moody glow", "tags": ["shop"], "w": 1200, "h": 2083},
+  {"id": "classic-law", "name": "Quarrie & Mthunzi", "style": "Classic, serious, trustworthy", "tags": ["service"], "w": 1200, "h": 2077},
+  {"id": "earthy-homeware", "name": "Kleikas", "style": "Warm, earthy, handmade", "tags": ["shop"], "w": 1200, "h": 1910},
+  {"id": "glam-salon", "name": "Goudhaar", "style": "Glamorous, rich, luxury", "tags": ["service"], "w": 1200, "h": 1916},
+  {"id": "busy-electronics", "name": "Voltstoep", "style": "Busy catalogue, lots of deals", "tags": ["shop"], "w": 1200, "h": 1992},
+  {"id": "retro-roadhouse", "name": "Padkos Paleis", "style": "Retro seventies, warm and fun", "tags": ["service"], "w": 1200, "h": 2037},
+  {"id": "big-scenery", "name": "Verby", "style": "One big scene, adventurous", "tags": ["shop"], "w": 1200, "h": 1997},
+  {"id": "soft-dental", "name": "Melktand", "style": "Soft, calm, rounded and caring", "tags": ["service"], "w": 1200, "h": 1922},
+  {"id": "bright-sauces", "name": "Skrik", "style": "Playful, bright blocks of colour", "tags": ["shop"], "w": 1200, "h": 2195},
+  {"id": "precise-architect", "name": "Oosgewel", "style": "Modern, precise, architectural", "tags": ["service"], "w": 1200, "h": 2075},
+  {"id": "magazine", "name": "Agterstoep", "style": "Like a magazine, full of stories", "tags": ["any"], "w": 1200, "h": 2060},
+  {"id": "app-like", "name": "Vlot", "style": "Modern app, soft colour blends", "tags": ["any"], "w": 1200, "h": 2047}
+]

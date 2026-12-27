@@ -1,0 +1,43 @@
+[
+ {
+  "id": "serve",
+  "name": "Serve",
+  "style": "Calm and clear",
+  "tags": [
+   "service"
+  ],
+  "w": 1200,
+  "h": 2400
+ },
+ {
+  "id": "both",
+  "name": "Both",
+  "style": "Calm and clear",
+  "tags": [
+   "any"
+  ],
+  "w": 1200,
+  "h": 2400
+ },
+ {
+  "id": "shelf",
+  "name": "Shelf",
+  "style": "Calm and clear",
+  "tags": [
+   "shop"
+  ],
+  "w": 1200,
+  "h": 2400
+ },
+ {
+  "id": "mixed",
+  "name": "Mixed",
+  "style": "Calm and clear",
+  "tags": [
+   "shop",
+   "service"
+  ],
+  "w": 1200,
+  "h": 2400
+ }
+]

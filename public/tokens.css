@@ -1,0 +1,6 @@
+/* BaseLayer design system tokens. Do not invent colours, radii or fonts. */
+@font-face{font-family:"Geist";src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#06080a;--bg-2:#0b0e12;--bg-3:#11151b;--line:rgba(238,241,244,.08);--line-2:rgba(238,241,244,.16);--ink:#eef1f4;--mute:#8a94a0;--dim:#5b636e;--lime:#c8ff3d;--lime-ink:#0b1000;--danger:#ff6b5e;--danger-text:#ff8a7e;--glow-lime:0 0 12px #c8ff3d;--ring-lime:0 0 0 6px rgba(200,255,61,.14);--lift:0 10px 40px rgba(0,0,0,.5);
+--space-8:8px;--space-12:12px;--space-18:18px;--space-24:24px;--space-40:40px;--space-60:60px;--radius-chip:9px;--radius-input:10px;--radius-tile:12px;--radius-panel:16px;--radius-card:20px;--radius-product:24px;--radius-pill:999px;--wrap:1240px;--nav-height:72px;--ease:cubic-bezier(.2,.7,.1,1);
+--font-sans:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,monospace}
