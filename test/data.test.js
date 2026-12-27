@@ -121,7 +121,7 @@ test('delete-client leaves no trace of the person, also while the portal runs, n
   cli(dir, 'add-client', 'Zebrafish Traders', 'shop');
   const c = client();
   await c.post('/api/invite', { token: cli(dir, 'invite', 'quagga@zebra.example', 'Quagga Person', 'zebrafish-traders').split('/').pop(), password: PASSWORD });
-  await c.patch({ anything: { value: 'okapi secret', base: 0 }, styles: { value: { picks: [], links: [{ url: 'okapi.example' }] }, base: 0 } });
+  await c.patch({ anything: { value: 'okapi secret', base: 0 }, styles: { value: { picks: [], links: [{ text: 'okapi.example' }] }, base: 0 } });
   await c.upload('okapi.png', PNG);
   const found = root => fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => f.isFile())
     .map(f => path.join(f.parentPath, f.name)).filter(f => /zebra|quagga|okapi/i.test(fs.readFileSync(f, 'latin1')));

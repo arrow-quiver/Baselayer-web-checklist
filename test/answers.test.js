@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import path from 'node:path';
 import { openDb } from '../lib/db.js';
+import { makeForm } from '../lib/form.js';
 import { boot } from './helpers.js';
 
 let t, c;
@@ -18,7 +19,7 @@ test('every question type accepts good values and refuses bad ones', async () =>
     ['anything', ['a\nb'], ['x'.repeat(3001)]],
     ['launch', ['No rush', ''], ['Tomorrow', { other: 'x' }]],
     ['brand_name', ['Vape Oasis', { other: 'Oasis' }], [{ other: 5 }, { other: 'x', more: 1 }, 'Else']],
-    ['mood', [['Bold', 'Fun'], []], [['Bold', 'Bold'], ['Nope'], ['Clean', 'Bold', 'Fun', 'Street'], 'Bold']],
+    ['home_sections', [['Specials', 'About us'], []], [['Specials', 'Specials'], ['Nope'], 'Specials']],
     ['stores', [[store], [{ ...store, confirmed: 'yes' }], []], [[{ ...store, confirmed: 'maybe' }], [{ ...store, evil: 1 }], Array(11).fill(store), [null], [{ name: 5 }], { 0: store }]],
     ['slides', [[{ headline: 'Hi', link: '', dates: '' }]], [Array(6).fill({ headline: 'x' }), [{ headline: 'x'.repeat(301) }]]],
     ['none:f_logo', [true, false], ['yes', 1]],
@@ -27,6 +28,12 @@ test('every question type accepts good values and refuses bad ones', async () =>
     for (const v of good) { t.list.db.run('DELETE FROM answers'); assert.equal((await one(id, v)).status, 200, `${id} ${JSON.stringify(v)}`); }
     for (const v of bad) { const r = await one(id, v); assert.equal(r.status, 400, `${id} ${JSON.stringify(v).slice(0, 60)}`); assert.ok(r.invalid[id]); }
   }
+});
+
+test('a question can limit how many options are picked', () => {
+  const form = makeForm({ steps: [{ fields: [{ id: 'm', type: 'multi', max: 2, options: ['a', 'b', 'c'] }] }] });
+  assert.deepEqual(form.validate('m', ['a', 'b']), ['a', 'b']);
+  assert.throws(() => form.validate('m', ['a', 'b', 'c']), /up to 2/);
 });
 
 test('unknown ids and malformed bodies are refused', async () => {
@@ -147,14 +154,14 @@ test('answers and files for removed or changed questions never break anything', 
   odd.forEach((v, i) => old(`gone${i}`, v));
   old('approver', 'Billy <082>'); old('none:gone', true);
   for (const v of odd) { // same values under questions whose type has changed since
-    for (const id of ['stores', 'slides', 'mood', 'launch', 'anything', 'styles']) old(id, v);
+    for (const id of ['stores', 'slides', 'home_sections', 'launch', 'anything', 'styles']) old(id, v);
     const form = await c.get('/api/form');
     assert.equal(form.status, 200);
     assert.ok(!('approver' in form.answers) && !('retired' in form.data));
     const o = await admin.get('/api/admin/overview');
     assert.equal(o.status, 200, JSON.stringify(v));
     assert.equal(o.retired.find(r => r.id === 'approver').value, 'Billy <082>');
-    for (const url of ['export.md', 'export.csv', 'files.zip']) {
+    for (const url of ['export.md', 'export.csv', 'answers.html', 'files.zip']) {
       const res = await admin.raw('GET', `/api/admin/${url}`);
       const text = Buffer.from(await res.arrayBuffer()).toString();
       assert.equal(res.status, 200, `${url} ${JSON.stringify(v)}`);

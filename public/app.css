@@ -246,8 +246,6 @@ fieldset.q legend+.help{margin-top:4px}
 .links{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .link-r,.link-r>div:last-child{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .link-r .left:empty{display:none}
-.link-e{color:var(--danger-text);font-size:15px;line-height:1.4}
-.link-e:empty{display:none}
 .why{margin-top:10px}
 .why legend,.adm fieldset .fld-t,.sheet fieldset .fld-t{margin-bottom:10px}
 .pics{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}

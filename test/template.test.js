@@ -18,7 +18,7 @@ for (const flags of combos) test(`template for [${flags}]`, () => {
     const form = buildForm(template, { name: 'Acme & Sons', flags, locations });
     checkForm(form);
     const fields = form.steps.flatMap(s => s.fields), has = id => fields.some(f => f.id === id);
-    assert.ok(fields.length <= 22 && fields.length >= 12, `${fields.length} questions`);
+    assert.ok(fields.length <= 22 && fields.length >= 10, `${fields.length} questions`);
     assert.ok(form.minutes <= 15 && form.steps.reduce((n, s) => n + s.minutes, 0) <= form.minutes, `${form.minutes} minutes`);
     const text = words(form);
     assert.ok(!/\{|undefined/.test(text) && !/"(when|secs|optionsFrom|defaultFrom)":/.test(JSON.stringify(form)));
@@ -28,7 +28,7 @@ for (const flags of combos) test(`template for [${flags}]`, () => {
     if (!flags.includes('shop') && !flags.includes('till')) assert.ok(!/\bproducts?\b/i.test(text), 'product words');
     if (!flags.includes('age')) assert.ok(!/\b18\b/.test(text));
     assert.equal(has('stores'), flags.includes('premises'));
-    assert.ok(has('styles') && !has('likes') && form.kind === (flags.includes('shop') ? 'shop' : 'service'));
+    assert.ok(has('styles') && !['likes', 'mood', 'background', 'f_products'].some(has) && form.kind === (flags.includes('shop') ? 'shop' : 'service'));
     assert.equal(has('contact'), !flags.includes('premises'));
     assert.equal(has('offer'), !flags.includes('shop'));
     assert.equal(has('age_check'), flags.includes('age'));
@@ -38,7 +38,7 @@ for (const flags of combos) test(`template for [${flags}]`, () => {
     // Every question accepts a sensible answer.
     const f = makeForm(form, () => true);
     for (const q of fields) {
-      const value = { text: 'x', textarea: 'x', single: q.options?.[0], multi: q.options?.slice(0, 1), stores: q.default, slides: [{ headline: 'x' }], gallery: { picks: ['a'], links: [{ url: 'example.co.za' }], why: ['Colours'] } }[q.type];
+      const value = { text: 'x', textarea: 'x', single: q.options?.[0], multi: q.options?.slice(0, 1), stores: q.default, slides: [{ headline: 'x' }], gallery: { picks: ['a'], links: [{ text: 'example.co.za' }], why: ['Colours'] } }[q.type];
       if (q.type !== 'files') f.validate(q.id, value); else f.validate(`none:${q.id}`, true);
     }
   }

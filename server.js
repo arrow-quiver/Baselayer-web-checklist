@@ -11,7 +11,7 @@ import { makeAuth } from './lib/auth.js';
 import { openChecklist } from './lib/checklist.js';
 import { openStore } from './lib/clients.js';
 import { makePool } from './lib/db.js';
-import { toCsv, toMarkdown, zipEntries, zipStream } from './lib/export.js';
+import { PAGE_CSP, toCsv, toHtml, toMarkdown, zipEntries, zipStream } from './lib/export.js';
 import { makeSamples } from './lib/samples.js';
 import { HttpError, dropRoot, iso, randomToken, readConfig } from './lib/util.js';
 
@@ -349,6 +349,8 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
       if (role !== 'client') throw new HttpError(400, 'invalid', 'Staff are added under Staff accounts.');
       send(ctx.res, 201, inviteReply(write(ctx, () => auth.createInvite({ name, email, role, clientId: ctx.client.id }))));
     }],
+    ['GET', /^\/api\/admin\/answers\.html$/, 'staff-link', ctx =>
+      send(ctx.res, 200, toHtml(overview(ctx)), 'text/html; charset=utf-8', { 'Content-Security-Policy': PAGE_CSP })],
     ['GET', /^\/api\/admin\/export\.md$/, 'staff-link', ctx =>
       send(ctx.res, 200, toMarkdown(overview(ctx)), 'text/markdown; charset=utf-8', { 'Content-Disposition': attachment(fileName(ctx, 'answers.md')) })],
     ['GET', /^\/api\/admin\/export\.csv$/, 'staff-link', ctx =>
@@ -441,11 +443,18 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
   return {
     server, store, db, auth, cfg, sweep, letGo, pool,
     checklist: slug => checklistOf(store.bySlug(slug)),
-    /** A login link for the first admin, or null when one already exists. */
-    firstAdminLink() {
-      if (!env.ADMIN_EMAIL || db.get("SELECT 1 FROM users WHERE role='admin' AND pass IS NOT NULL AND disabled=0")) return null;
-      const { token } = auth.createInvite({ email: env.ADMIN_EMAIL, name: env.ADMIN_NAME || 'Admin', role: 'admin', force: true });
-      return `${cfg.origin}/invite/${token}`;
+    /**
+     * Login links to print at startup: [{name, email, link}]. STAFF: once, while there are no staff accounts at all.
+     * ADMIN_EMAIL: a fresh one at every start until somebody on the staff has set a password.
+     */
+    firstLinks() {
+      const list = [], add = (name, email) => list.push({ name, email, link: inviteReply(auth.createInvite({ name, email, role: 'admin', force: true })).link });
+      db.tx(() => {
+        if (!db.get("SELECT 1 FROM users WHERE role='admin'")) cfg.staff.forEach(p => add(p.name, p.email));
+        const { ADMIN_EMAIL: email, ADMIN_NAME: name } = env;
+        if (email && !list.some(p => p.email === email.trim().toLowerCase()) && !db.get("SELECT 1 FROM users WHERE role='admin' AND pass IS NOT NULL AND disabled=0")) add(name || 'Admin', email);
+      });
+      return list;
     },
     close: (graceMs = 8000) => new Promise(resolve => {
       clearInterval(sweeper); clearInterval(letGoTimer);
@@ -470,8 +479,8 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
     console.log(`BaseLayer website checklist running on port ${app.cfg.port}, for ${app.cfg.origin}`);
     if (app.cfg.trustProxy) console.log('TRUST_PROXY=1: only safe behind exactly one proxy that appends X-Forwarded-For. '
       + 'Never publish this port directly, or login limits can be dodged.');
-    const link = app.firstAdminLink();
-    if (link) console.log(`No admin yet. Set your password here (works once, for 7 days):\n${link}`);
+    const links = app.firstLinks();
+    if (links.length) console.log(`No staff yet. Each person sets a password with their own link (works once, for 7 days):\n${links.map(p => `${p.name} <${p.email}>\n${p.link}`).join('\n')}`);
   });
   let stopping = false;
   for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, async () => {

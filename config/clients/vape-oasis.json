@@ -2,7 +2,7 @@
  "client": "Vape Oasis",
  "kind": "shop",
  "title": "Website checklist",
- "minutes": 15,
+ "minutes": 12,
  "steps": [
   {
    "id": "files",
@@ -25,14 +25,8 @@
     {
      "id": "f_photos",
      "type": "files",
-     "label": "Store and team photos",
-     "help": "Straight from your phone is fine."
-    },
-    {
-     "id": "f_products",
-     "type": "files",
-     "label": "Product photos",
-     "help": "Only if you have better ones than your current site. We'll pull your product list together with you."
+     "label": "Photos",
+     "help": "Your stores, team and products. Straight from your phone is fine."
     },
     {
      "id": "f_other",
@@ -114,35 +108,9 @@
   {
    "id": "look",
    "title": "Look and feel",
-   "minutes": 2,
+   "minutes": 1,
    "talk": "Go with your gut here. We'll design from what you pick.",
    "fields": [
-    {
-     "id": "mood",
-     "type": "multi",
-     "label": "Pick up to three words for the site",
-     "max": 3,
-     "options": [
-      "Clean",
-      "Bold",
-      "Premium",
-      "Fun",
-      "Dark and moody",
-      "Bright",
-      "Minimal",
-      "Street"
-     ]
-    },
-    {
-     "id": "background",
-     "type": "single",
-     "label": "Dark or light background?",
-     "options": [
-      "Dark",
-      "Light",
-      "You choose"
-     ]
-    },
     {
      "id": "colours",
      "type": "text",

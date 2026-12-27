@@ -1,5 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readConfig } from '../lib/util.js';
 import { boot, PASSWORD } from './helpers.js';
 
 let t;
@@ -100,7 +101,7 @@ test('sessions expire, slide forward, and unauthenticated calls get 401', async 
 
 test('admin isolation: clients get 403, guests 401, on every admin route', async () => {
   const c = await t.loggedIn('plain@example.com');
-  for (const [m, url] of [['GET', 'overview'], ['GET', 'export.md'], ['GET', 'export.csv'], ['GET', 'files.zip'], ['GET', 'history?field=about'], ['POST', 'invites'], ['GET', 'clients'], ['GET', 'flags'], ['POST', 'clients'], ['PATCH', 'clients/vape-oasis'], ['GET', 'staff'], ['POST', 'staff'], ['POST', 'users/1/disable']]) {
+  for (const [m, url] of [['GET', 'overview'], ['GET', 'export.md'], ['GET', 'answers.html'], ['GET', 'export.csv'], ['GET', 'files.zip'], ['GET', 'history?field=about'], ['POST', 'invites'], ['GET', 'clients'], ['GET', 'flags'], ['POST', 'clients'], ['PATCH', 'clients/vape-oasis'], ['GET', 'staff'], ['POST', 'staff'], ['POST', 'users/1/disable']]) {
     assert.equal((await c.json(m, `/api/admin/${url}`)).status, 403, url);
     assert.equal((await t.client().json(m, `/api/admin/${url}`)).status, 401, url);
   }
@@ -145,7 +146,27 @@ test('staff: added by link, can switch each other off, but never the last one', 
 
 test('first boot prints an admin link only while there is no admin', async () => {
   t.app.db.run("UPDATE users SET disabled=1 WHERE role='admin'");
-  const link = t.app.firstAdminLink();
+  const [{ link }] = t.app.firstLinks();
   await t.client().post('/api/invite', { token: link.split('/').pop(), password: PASSWORD });
-  assert.equal(t.app.firstAdminLink(), null);
+  assert.deepEqual(t.app.firstLinks(), []);
+});
+
+test('STAFF: accounts and one link each, once; ADMIN_EMAIL still works beside it', async context => {
+  const s = await boot(4119, { STAFF: ' Jason <Jason@Example.com>, Calvin B <calvin@example.com>,', ADMIN_EMAIL: 'boss@example.com', ADMIN_NAME: 'Boss' });
+  context.after(() => s.stop());
+  const links = s.app.firstLinks();
+  assert.deepEqual(links.map(p => [p.name, p.email]), [['Jason', 'jason@example.com'], ['Calvin B', 'calvin@example.com'], ['Boss', 'boss@example.com']]);
+  assert.deepEqual(s.app.firstLinks().map(p => p.name), ['Boss']); // a restart leaves the links already sent alone
+  const users = await Promise.all(links.slice(0, 2).map(async p => (await s.client().post('/api/invite', { token: p.link.split('/').pop(), password: PASSWORD })).user));
+  assert.deepEqual(users.map(u => [u.name, u.role]), [['Jason', 'admin'], ['Calvin B', 'admin']]);
+  assert.deepEqual(s.app.firstLinks(), []);
+  for (const STAFF of ['jason@example.com', 'Jason', '<a@b.co>', 'A <nope>', 'A <a@b.co>, B <A@b.co>']) assert.throws(() => readConfig({ STAFF }), /STAFF/, STAFF);
+});
+
+test('STAFF: the same person in ADMIN_EMAIL gets one link that works', async context => {
+  const s = await boot(4119, { STAFF: 'Jason <jason@example.com>', ADMIN_EMAIL: 'Jason@example.com' });
+  context.after(() => s.stop());
+  const links = s.app.firstLinks();
+  assert.equal(links.length, 1);
+  assert.equal((await s.client().post('/api/invite', { token: links[0].link.split('/').pop(), password: PASSWORD })).status, 200);
 });

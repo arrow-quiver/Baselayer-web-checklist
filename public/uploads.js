@@ -23,7 +23,7 @@ export class Uploads extends EventTarget {
   /* Files that never arrived because the page was closed or reloaded. */
   get noteKey() { return `u:${this.device.tab}:files`; }
   remember() {
-    const now = this.items.filter((i) => i.state !== 'done').map((i) => ({ slot: i.slot, name: i.name, size: i.size, up: i.id || undefined }));
+    const now = this.items.filter((i) => i.state !== 'done').map((i) => ({ slot: i.slot, name: i.name, size: i.size, up: i.id || undefined, fix: i.fix === 'choose' ? 'choose' : undefined }));
     const all = [...this.lost, ...now];
     this.device.set(this.noteKey, all.length ? all : null);
   }
@@ -61,11 +61,12 @@ export class Uploads extends EventTarget {
     return null;
   }
 
-  // `instead` is the failed file he is choosing again.
+  // `instead` is the failed or lost file he is choosing again.
   add(slot, files, instead = null) {
     if (!files.length) return;
-    const again = (x) => x.slot === slot && files.some((f) => f.name === x.name && f.size === x.size);
-    this.lost = this.lost.filter((l) => !again(l));
+    // The same file, or a newer version of one that changed while it was uploading.
+    const again = (x) => x.slot === slot && files.some((f) => f.name === x.name && (f.size === x.size || x.fix === 'choose'));
+    this.lost = this.lost.filter((l) => l !== instead && !again(l));
     this.items = this.items.filter((i) => i !== instead && !(i.state === 'failed' && again(i)));
     const bad = [];
     for (const file of files) {
@@ -88,7 +89,7 @@ export class Uploads extends EventTarget {
     for (const i of this.items) { if (free <= 0) break; if (i.state === 'queued') { free--; this.run(i); } }
   }
 
-  // fix: how he can put it right. 'retry', 'choose' (pick the file again) or 'none'.
+  // fix: how he can put it right. 'retry', 'choose' (pick the file again) or 'none' (we can't take this file).
   fail(i, error, fix) {
     i.run = null; i.state = 'failed'; i.error = error; i.fix = fix;
     this.remember(); this.emit(i.slot); this.say(i.slot, `${i.name} didn't upload. ${error}`); this.pump();
@@ -139,8 +140,7 @@ export class Uploads extends EventTarget {
           i.wake = null; sync = !!i.id;
           continue;
         }
-        const roomy = ['total_full', 'too_many_files', 'disk_full'].includes(e.code);
-        this.fail(i, e.message, [400, 413, 415].includes(e.status) && !roomy ? 'none' : 'retry');
+        this.fail(i, e.message, 'retry');
         return;
       }
     }

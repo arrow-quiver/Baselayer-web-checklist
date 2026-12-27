@@ -47,7 +47,7 @@ test('same question ids and file names stay apart: answers, clashes, files, hist
   assert.equal(fs.readdirSync(t.uploads).filter(f => f !== 'tmp').join(), fa.id);
 
   for (const [slug, mine, other, hist] of [['vape-oasis', 'A', 'B', 1], ['acme-plumbing', 'B', 'A', 0]]) {
-    for (const url of ['overview', 'export.md', 'export.csv', 'files.zip']) {
+    for (const url of ['overview', 'export.md', 'export.csv', 'answers.html', 'files.zip']) {
       const body = await text(staff, `/api/admin/${url}`, as(slug));
       assert.ok(body.includes(`${mine}-`) && !body.includes(`${other}-green`) && !body.includes(`${other}-blue`) && !body.includes(`FILE-OF-${other}`), `${slug} ${url}`);
     }
@@ -75,7 +75,7 @@ test('no id of another client works, on any route, for people or for staff looki
 
 const SCOPED = [['GET', '/api/form'], ['PATCH', '/api/answers', { changes: { colours: { value: 'hacked', base: 1 } } }], ['POST', '/api/uploads', { slot: 'f_logo', name: 'x.png', size: 5 }],
   ['GET', '/api/uploads/x'], ['PUT', '/api/uploads/x?offset=0', Buffer.from('x')], ['DELETE', '/api/uploads/x'], ['GET', '/api/files/x'], ['DELETE', '/api/files/x'], ['POST', '/api/submit']];
-const STAFF_SCOPED = [['GET', '/api/admin/overview'], ['GET', '/api/admin/history?field=colours'], ['GET', '/api/admin/export.md'], ['GET', '/api/admin/export.csv'], ['GET', '/api/admin/files.zip'],
+const STAFF_SCOPED = [['GET', '/api/admin/overview'], ['GET', '/api/admin/history?field=colours'], ['GET', '/api/admin/export.md'], ['GET', '/api/admin/export.csv'], ['GET', '/api/admin/answers.html'], ['GET', '/api/admin/files.zip'],
   ['POST', '/api/admin/invites', { name: 'X', email: 'x@example.com' }]];
 
 test('a client user naming another client is refused everywhere, by header or address', async () => {
@@ -94,7 +94,7 @@ test('staff must say which client, and the address only counts for downloads', a
     assert.equal((await staff.json(m, url, body, as('nope'))).status, 404, `${m} ${url}`);
   }
   const f = (await b.get('/api/form')).files[0];
-  for (const url of [`/api/files/${f.id}?`, `/api/files/${f.id}?preview=1&`, '/api/admin/export.md?', '/api/admin/export.csv?', '/api/admin/files.zip?']) {
+  for (const url of [`/api/files/${f.id}?`, `/api/files/${f.id}?preview=1&`, '/api/admin/export.md?', '/api/admin/export.csv?', '/api/admin/answers.html?', '/api/admin/files.zip?']) {
     assert.equal((await staff.raw('GET', `${url}client=acme-plumbing`)).status, 200, url);
     assert.equal((await staff.raw('GET', `${url}client=vape-oasis`, { headers: as('acme-plumbing') })).status, 400, url);
   }

@@ -21,12 +21,13 @@ Open the link it prints and set a password. Data goes in `./data`. Tests: `npm t
 | --- | --- |
 | `BASE_URL` | the public address, e.g. `https://checklist.example.com` (required: links, cookies and request checks use it) |
 | `TRUST_PROXY` | `1` on Coolify. See the warning below |
-| `ADMIN_EMAIL`, `ADMIN_NAME` | first staff account; its login link is printed in the logs until a password is set |
+| `ADMIN_EMAIL`, `ADMIN_NAME` | first staff account; while no staff member has a password, every start prints a new login link in the logs and the previous one stops working |
+| `STAFF` | optional: several staff accounts at once, `Jason <jason@example.com>, Kim <kim@example.com>`. Used only while there are no staff accounts: they are created and one login link each is printed in the logs, **once**. If a link is lost, make a new one with `node cli.js invite <email> <name> --staff` |
 | `MAX_FILE_MB`, `MAX_TOTAL_MB` | optional: per file (default 200) and per client (default 2048, 4000 at most) |
 | `MIN_FREE_MB` | optional: uploads stop when the disk has less than this free (default 1024) |
 
    **`TRUST_PROXY=1` is only safe behind exactly one proxy that appends `X-Forwarded-For`** (Coolify's Traefik does). If anyone can reach the container directly, they can fake their address and guess passwords without limit. So never publish the port: in Coolify use "Ports Exposes" (`3000`) and leave "Ports Mappings" empty; in a compose file use `expose`, not `ports`. An extra proxy or CDN in front (such as Cloudflare) makes many visitors look like one address, so they share login limits.
-4. Deploy, open the logs, use the staff link to set your password.
+4. Deploy, open the logs, use your staff link to set your password. Send colleagues theirs privately. Anyone who can read the logs can use an unused link.
 5. Run one instance only (SQLite and the upload limits live in one process).
 
 Large files need no proxy changes: they go up in 256 KB pieces and pick up where they stopped. A redeploy makes unfinished uploads start over; everything saved stays.

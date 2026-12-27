@@ -81,7 +81,8 @@ Also a header menu: Log out. Contact line: info@bslr.co.za.
 - **Field in the snapshot**: `{id:"styles",type:"gallery",label,help,maxPicks:6,maxLinks:5,why:["Colours",...]}`. Offer the chips in `why`.
 - **`samples` in GET /api/form and admin overview**: `[{id,name,style,tags:[...],w,h,src,thumb,retired?}]`, already in display order. Use `src` and `thumb` as given (built-in ones are static, uploaded ones are `/api/samples/<id>` and `?thumb=1`). `retired:true` = no longer offered, listed only because this client has it picked: show it as picked, and after unpicking it may be gone on the next load. `samples` is `[]` when the form has no gallery or there are no samples.
 - **Value**: `{picks,links,why}`; a missing key becomes `[]`, other keys are refused. A pick must be on offer, already in the stored answer, or hidden less than 24 hours ago (his page may still show it).
-- **Links**: the server adds `https://` when there is no scheme and otherwise keeps the text as typed, so the stored url can differ from what was sent. Refused: other schemes, spaces, a name without a dot, `user:password@`. Rows with both boxes empty are dropped; a note without a url is refused. **One bad link refuses the whole answer, picks too**, so keep a half-typed link on the device and leave it out of the save until it looks like an address (`something.something`).
+- **Links are free text**: `links:[{text,note}]`, both optional, text up to 500 characters and note up to 200 (cut them on the page; longer is refused). Any wording is fine and is stored as typed, apart from control characters. Rows with both boxes empty are dropped. A `url` key sent back is ignored.
+- **`url` for staff**: admin overview and history add `url` to a link when its whole text is one web address or bare domain. Make only those clickable, and use `url`, never `text`, as the address. GET /api/form doesn't add it.
 - `why` alone doesn't count as answered.
 - **GET /api/samples/:id** (`?thumb=1`): any logged-in user, no `X-Client` needed. Uploaded samples only.
 - **GET /api/admin/samples** -> `{samples:[{id,name,style,tags,w,h,src,thumb,uploaded,hidden,gone,picked}]}`. `picked` = how many clients have it picked now. `gone` = a built-in one that has been taken out of config/samples.json.
@@ -96,3 +97,7 @@ Also a header menu: Log out. Contact line: info@bslr.co.za.
 - Every write checks again, after its body has arrived and as part of saving, that the person may still do it: otherwise 401 `login_required`.
 - Client and location names are stored in one Unicode form (NFKC) without invisible characters, so the stored name can differ slightly from what was typed. Use the one in the reply.
 - There is no upgrade from the older single-client version: the server refuses to start on such a data folder.
+
+## API notes: gallery and staff round
+- **GET /api/admin/answers.html** (`?client=<slug>` or `X-Client`): a page to read or print, for a new tab: `<a href="/api/admin/answers.html?client=..." target="_blank" rel="noopener">`. No script; its own CSP.
+- **Questions gone** from the template and Vape Oasis: `mood`, `background`, `f_products`. `f_photos` is now "Photos". Step and total minutes changed with them: always read them from the form.

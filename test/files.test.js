@@ -238,14 +238,14 @@ test('stores: confirmed or edited, with hours, before they count; exports say wh
   assert.deepEqual(await save(base.map(s => ({ ...s, ...hours }))), [Array(3).fill('unconfirmed'), 0, []]);
   assert.deepEqual(await save([{ ...base[0], phone: '1', ...hours }, { ...base[1], ...hours, confirmed: 'yes' }, { ...base[2], ...hours, confirmed: 'yes', sunday: ' ' }]), [['edited', 'confirmed', 'confirmed'], 0, ['sunday']]);
   const md = await (await a.raw('GET', '/api/admin/export.md')).text();
-  assert.match(md, /phone: 1;.*EDITED BY CLIENT\n/);
-  assert.match(md, /CONFIRMED; HOURS MISSING: sunday/);
+  assert.match(md, /Phone 1 .*Changed by the client\n/);
+  assert.match(md, /Confirmed by the client · Hours missing: Sunday and public holidays/);
   assert.deepEqual(await save([{ ...base[0], phone: '1', ...hours }, { ...base[1], ...hours, confirmed: 'yes' }]), [['edited', 'confirmed'], 1, undefined]);
   assert.deepEqual((await save([])).slice(0, 2), [[], 0]);
   await save(null);
   for (const url of ['export.md', 'export.csv']) {
     const text = await (await a.raw('GET', `/api/admin/${url}`)).text();
-    assert.equal(text.split('NOT CONFIRMED YET').length, 4, url);
+    assert.equal(text.split('Not confirmed yet').length, 4, url);
     assert.ok(text.includes('Ask before launch') && text.includes('Device warranty period'), url);
   }
 });

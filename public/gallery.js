@@ -1,24 +1,17 @@
 // "Which of these feel right?": sample websites to tap, links of his own, and what he likes.
 import { h, icon, sheet, plural } from './ui.js';
-import { input, undoLine } from './inputs.js';
+import { input, oneTap, undoLine } from './inputs.js';
 import { sampleName } from './store.js';
 
 const FIRST = 8;
 const WHY = ['Colours', 'Layout', 'Photos', 'Fonts', 'Overall feel'];
 
-// Says what is wrong with a link, or gives the one to save.
-export function readLink(text) {
-  const raw = text.trim();
-  if (!raw) return {};
-  if (raw.includes('\\')) return { wrong: 'It has a backslash in it. Copy it again from the top of your browser.' };
-  if (/\s/.test(raw)) return { wrong: "A link can't have spaces in it. Copy it from the top of your browser." };
-  const url = /^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`;
-  let u = null;
-  try { u = new URL(url); } catch { /* said below */ }
-  if (u && !/^https?:$/.test(u.protocol)) return { wrong: 'It needs to be a website link, like example.co.za.' };
-  if (!u || !/^[^.]+(\.[^.]+)+\.?$/.test(u.hostname) || u.username || u.password) return { wrong: "This doesn't look like a website link yet. It should look like example.co.za." };
-  if (url.length > 500) return { wrong: 'This link is too long to save. The part up to the first question mark is usually enough.' };
-  return { url };
+// He may type anything about a site he loves: a link, a name, a few words. Only several clear
+// addresses pasted at once are taken apart, one to a box.
+const ADDRESS = /^(https?:\/\/)?([a-z\d]([a-z\d-]*[a-z\d])?\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i;
+export function addresses(text) {
+  const parts = text.split(/[\s;]+|,(?=\s|https?:)/).filter((p) => p && !/^(and|en|&)$/i.test(p));
+  return parts.length > 1 && parts.every((p) => ADDRESS.test(p)) ? parts : null;
 }
 
 export function picture(s, thumb, cls = '') {
@@ -32,26 +25,16 @@ export function gallery(field, ctx, group, memo) {
   const { store, signal } = ctx, max = field.maxPicks || 6, most = field.maxLinks || 5;
   const saved = store.get(field.id) || {};
   const picks = new Set(saved.picks || []), why = new Set(saved.why || []);
-  // Links he typed that aren't links yet stay on this device, so nothing he typed is lost.
-  const odd = `x:${field.id}`;
-  const rows = [...(saved.links || []).map((l) => ({ url: l.url, note: l.note || '' })), ...(memo.odd || store.device.get(odd) || [])];
-  if (!rows.length || memo.blank) rows.push({ url: '', note: '' });
+  const rows = (saved.links || []).map((l) => ({ text: l.text || '', note: l.note || '' }));
+  if (!rows.length || (memo.blank && rows.length < most)) rows.push({ text: '', note: '' });
+  const told = (r) => r.text.trim() || r.note.trim();
 
-  const check = (r) => {
-    const got = readLink(r.url);
-    if (got.url && rows.slice(0, rows.indexOf(r)).some((x) => readLink(x.url).url === got.url)) return { wrong: "You've already added this one." };
-    if (got.url && rows.slice(0, rows.indexOf(r)).filter((x) => readLink(x.url).url).length >= most) return { wrong: `There is room for ${most} links. Remove one to save this one.` };
-    if (!r.url.trim() && r.note.trim()) return { wrong: 'Add the link this is about.' };
-    return got;
-  };
-  const links = () => rows.map((r) => ({ url: check(r).url, note: r.note.trim() })).filter((l) => l.url);
   const save = () => {
     undo.clear();
-    const list = links(), any = picks.size || list.length;
-    memo.odd = rows.filter((r) => check(r).wrong).map(({ url, note }) => ({ url, note }));
-    memo.blank = rows.length > 1 && !rows.at(-1).url && !rows.at(-1).note;
-    store.device.set(odd, memo.odd.length ? memo.odd : null);
-    store.set(field.id, any ? { picks: [...picks], links: list, why: [...why] } : null);
+    const links = rows.filter(told).map(({ text, note }) => ({ text, note }));
+    memo.blank = rows.length > 1 && !told(rows.at(-1));
+    // The reasons stay when the last pick goes: he may be swapping it.
+    store.set(field.id, picks.size || links.length || why.size ? { picks: [...picks], links, why: [...why] } : null);
     draw();
   };
 
@@ -64,6 +47,7 @@ export function gallery(field, ctx, group, memo) {
 
   const FULL = `That's ${max} already. Take one off to swap it.`;
   const tally = h('p', { class: 'tally', role: 'status' }), grid = h('ul', { class: 'smps' }), cards = new Map();
+  oneTap(grid);
   const toggle = (id, on) => { // false when there is no room
     if (on && picks.size >= max) return false;
     if (on) picks.add(id); else picks.delete(id);
@@ -125,9 +109,11 @@ export function gallery(field, ctx, group, memo) {
     };
     turn();
     open = true;
+    const foot = h('div', { class: 'v-foot' }, nav(-1, 'Previous design', 'left'), like, nav(1, 'Next design', 'right'));
+    oneTap(foot, '[aria-pressed]');
     const d = sheet('Look at a design', [
       h('div', { class: 'v-top' }, h('div', { 'aria-live': 'polite' }, title, style), h('button', { type: 'button', class: 'btn icon', 'aria-label': 'Close', onclick: () => d.close() }, icon('x'))),
-      scroll, note, h('div', { class: 'v-foot' }, nav(-1, 'Previous design', 'left'), like, nav(1, 'Next design', 'right'))], { cls: 'viewer' });
+      scroll, note, foot], { cls: 'viewer' });
     like.focus({ preventScroll: true });
     d.addEventListener('keydown', (e) => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); });
     d.addEventListener('close', () => {
@@ -140,24 +126,33 @@ export function gallery(field, ctx, group, memo) {
 
   /* ---- his own links ---- */
   const list = h('div', { class: 'links' }), undo = undoLine();
-  const add = h('button', { type: 'button', class: 'btn small', onclick: () => { undo.clear(); rows.push({ url: '', note: '' }); memo.blank = true; drawLinks(); draw(); list.lastChild.querySelector('input').focus(); } }, 'Add another');
+  const add = h('button', { type: 'button', class: 'btn small', onclick: () => { undo.clear(); rows.push({ text: '', note: '' }); memo.blank = true; drawLinks(); draw(); list.lastChild.querySelector('input').focus(); } }, 'Add another');
   const drawLinks = () => {
     list.replaceChildren(...rows.map((r, i) => {
       const n = rows.length > 1 ? ` ${i + 1}` : '';
-      const err = h('p', { class: 'link-e', id: `lk${field.id}${i}`, role: 'status' });
-      const [url] = input({ value: r.url, max: 600, placeholder: 'example.co.za', mode: 'url', label: `Website link${n}`, describedby: err.id, onvalue: (v) => { r.url = v; if (err.textContent) tell(); about.hidden = !r.url.trim() && !r.note; save(); } });
-      const tell = () => { const { wrong } = check(r); err.textContent = wrong || ''; url.setAttribute('aria-invalid', String(!!wrong)); };
-      url.setAttribute('autocapitalize', 'none'); url.setAttribute('spellcheck', 'false');
-      const [note, left] = input({ value: r.note, max: 200, placeholder: 'What do you like about it?', label: `What do you like about link${n || ' 1'}? Optional`, onvalue: (v) => { r.note = v; if (err.textContent) tell(); save(); } });
-      const about = h('div', { hidden: !r.url.trim() && !r.note }, note, left);
-      for (const el of [url, note]) el.addEventListener('change', () => setTimeout(tell, 300)); // a moment later, so the button he is pressing doesn't move away
-      if (check(r).wrong) tell();
+      const [site, left1] = input({ value: r.text, max: 500, placeholder: 'example.co.za, or its name', label: `Website link or name${n}`, onvalue: (v) => { r.text = v; about.hidden = !told(r); save(); } });
+      site.setAttribute('autocapitalize', 'none'); site.setAttribute('spellcheck', 'false');
+      site.addEventListener('paste', (e) => {
+        const text = e.clipboardData?.getData('text') || '', many = addresses(text), whole = site.selectionEnd - site.selectionStart === site.value.length;
+        if (many && whole && rows.length - 1 + many.length <= most) {
+          e.preventDefault();
+          rows.splice(i, 1, ...many.map((m, k) => ({ text: m, note: k ? '' : r.note })));
+          save(); drawLinks(); list.children[i + many.length - 1].querySelector('input').focus();
+        } else if (/[\r\n]/.test(text)) { // a one-line box would glue the lines together
+          e.preventDefault();
+          const room = Math.max(0, 500 - site.value.length + (site.selectionEnd - site.selectionStart));
+          site.setRangeText(text.trim().replace(/\s*[\r\n]+\s*/g, ' ').slice(0, room), site.selectionStart, site.selectionEnd, 'end');
+          site.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+      const [note, left] = input({ value: r.note, max: 200, placeholder: 'What do you like about it?', label: `What do you like about link${n || ' 1'}? Optional`, onvalue: (v) => { r.note = v; save(); } });
+      const about = h('div', { hidden: !told(r) }, note, left);
       return h('div', { class: 'link-r', role: 'group', 'aria-label': `Link${n || ' 1'}` },
-        h('div', { class: 'slide-r' }, url, rows.length > 1 && h('button', { type: 'button', class: 'mini', 'aria-label': `Remove link${n}`, onclick: () => {
+        h('div', { class: 'slide-r' }, site, rows.length > 1 && h('button', { type: 'button', class: 'mini', 'aria-label': `Remove link${n}`, onclick: () => {
           const [gone] = rows.splice(i, 1);
           save(); drawLinks(); (add.hidden ? list.querySelector('input') : add).focus({ preventScroll: true });
-          if (gone.url || gone.note) undo.offer('Link removed.', () => { rows.splice(i, 0, gone); save(); drawLinks(); });
-        } }, icon('x'))), err, about);
+          if (told(gone)) undo.offer('Link removed.', () => { rows.splice(i, 0, gone); save(); drawLinks(); });
+        } }, icon('x'))), left1, about);
     }));
     add.hidden = rows.length >= most;
   };
@@ -175,10 +170,10 @@ export function gallery(field, ctx, group, memo) {
     const text = picks.size ? `${picks.size} of ${max} picked` : `Pick up to ${max}`;
     if (tally.textContent !== text) tally.textContent = text;
     tally.classList.toggle('some', picks.size > 0);
-    reasons.hidden = !picks.size && !links().length;
+    reasons.hidden = !picks.size && !why.size && !rows.some(told);
   }
   fill(); drawLinks(); draw();
-  const own = h('div', { class: 'own', role: 'group', 'aria-label': 'Seen a site you love?' }, h('p', { class: 'legend', 'aria-hidden': 'true' }, 'Seen a site you love?'), h('p', { class: 'help' }, 'Any website or template link works.'), list, undo, h('div', { class: 'row' }, add));
+  const own = h('div', { class: 'own', role: 'group', 'aria-label': 'Seen a site you love?' }, h('p', { class: 'legend', 'aria-hidden': 'true' }, 'Seen a site you love?'), h('p', { class: 'help' }, 'A link or just the name. Any website or template works.'), list, undo, h('div', { class: 'row' }, add));
   const top = h('div', { class: 'tally-b' }, tally);
   group.append(...(all.length ? [h('div', { class: 'smp-w' }, top, grid, h('div', { class: 'row' }, more))] : []), own, reasons);
 
@@ -196,4 +191,3 @@ export function gallery(field, ctx, group, memo) {
     tally.textContent = `${sampleName(field, e.detail.gone[0], 'One design')} isn't in the gallery any more, so we took it off. Your other picks are safe.`;
   }, { signal: memo.end.signal });
 }
-export const oddLinks = (store, id) => (store.device.get(`x:${id}`) || []).length;

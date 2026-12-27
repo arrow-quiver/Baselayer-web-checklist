@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { openDb } from '../lib/db.js';
+import { linkOf } from '../lib/form.js';
 import { createApp } from '../server.js';
 import { boot, Client, PASSWORD } from './helpers.js';
 
@@ -46,33 +48,63 @@ test('each client gets what suits them first', async () => {
   assert.deepEqual((await acme.get('/api/form')).samples.map(s => s.id), ['serve', 'mixed', 'both', 'shelf']);
 });
 
-test('answers: shape, limits and links', async () => {
-  const link = url => ({ links: [{ url }] });
-  for (const [value, want] of [
-    [{ picks: ['shelf', 'both'], links: [{ url: 'example.co.za', note: 'Clean ' }, { url: '', note: ' ' }], why: ['Colours'] }, { picks: ['shelf', 'both'], links: [{ url: 'https://example.co.za', note: 'Clean ' }], why: ['Colours'] }],
-    [{}, { picks: [], links: [], why: [] }],
-    [link(' HTTP://Example.com/a?b=c#d '), { picks: [], links: [{ url: 'HTTP://Example.com/a?b=c#d', note: '' }], why: [] }],
-    [link('example.co.za:8080/x'), { picks: [], links: [{ url: 'https://example.co.za:8080/x', note: '' }], why: [] }],
-  ]) { assert.equal((await pick(c, value)).status, 200, JSON.stringify(value)); assert.deepEqual(await stored(), want); }
-  const urls = ['javascript:alert(1)', 'JavaScript://x.com/%0aalert(1)', 'data:text/html,x', 'mailto:a@b.co', 'ftp://a.co', 'file:///etc/passwd', '//evil.com', '/x', 'nodot', 'https://nodot', 'a b.co', 'https://good.co@evil.co', 'https://a.co\\@evil.co', 'https://', '.co', `a.co/${'x'.repeat(490)}`, 5, null];
-  for (const value of [...urls.map(link).filter(v => v.links[0].url !== null), { picks: ['nope'] }, { picks: ['shelf', 'shelf'] }, { picks: ['__proto__'] }, { picks: [['shelf']] }, { picks: 'shelf' }, { picks: Array(7).fill('x') }, { why: ['Price'] }, { why: ['Fonts', 'Fonts'] },
-    { links: Array(6).fill({ url: 'a.co' }) }, { links: [{ url: 'a.co', note: 'x'.repeat(201) }] }, { links: [{ url: '', note: 'x' }] }, { links: [{ url: 'a.co', evil: 1 }] }, { links: [null] }, { extra: 1 }, 'shelf', []])
+test('answers: shape and limits; any wording is a fine link', async () => {
+  const texts = ['superbalist', 'example.co.za', ' https://a.co ', 'the blue one from Sandton', 'a.co, b.co and c.co', 'javascript:alert(1)', 'https://', '//x', 'user:pass@x.co', '<b>', 'x'.repeat(500), ' '];
+  for (const text of texts) {
+    const r = await pick(c, { picks: ['shelf'], links: [{ text, note: 'n' }] });
+    assert.equal(r.status, 200, text);
+    assert.deepEqual(await stored(), { picks: ['shelf'], links: [{ text, note: 'n' }], why: [] });
+  }
+  for (const [value, want] of [[{}, { picks: [], links: [], why: [] }], [{ links: [{ text: ' ', note: '' }, {}, { note: 'only a note' }, { text: 'a.co', url: 'ignored' }], why: ['Colours'] }, { picks: [], links: [{ text: '', note: 'only a note' }, { text: 'a.co', note: '' }], why: ['Colours'] }]]) {
+    assert.equal((await pick(c, value)).status, 200);
+    assert.deepEqual(await stored(), want);
+  }
+  for (const value of [{ picks: ['nope'] }, { picks: ['shelf', 'shelf'] }, { picks: ['__proto__'] }, { picks: [['shelf']] }, { picks: 'shelf' }, { picks: Array(7).fill('x') }, { why: ['Price'] }, { why: ['Fonts', 'Fonts'] },
+    { links: Array(6).fill({ text: 'a.co' }) }, { links: [{ text: 'x'.repeat(501) }] }, { links: [{ text: 'a.co', note: 'x'.repeat(201) }] }, { links: [{ text: 5 }] }, { links: [{ text: 'a.co', evil: 1 }] }, { links: [null] }, { extra: 1 }, 'shelf', []])
     assert.equal((await pick(c, value)).status, 400, JSON.stringify(value).slice(0, 80));
-  assert.equal((await stored()).links[0].url, 'https://example.co.za:8080/x');
+});
+
+test('only a text that is one plain web address becomes a link for staff', async () => {
+  for (const [text, url] of [['example.co.za', 'https://example.co.za'], [' HTTP://Example.com/a?b=c#d ', 'HTTP://Example.com/a?b=c#d'], ['example.co.za:8080/x', 'https://example.co.za:8080/x'], ['www.caf\u00e9.co', 'https://www.caf\u00e9.co']]) assert.equal(linkOf(text), url);
+  for (const text of ['superbalist', 'a.co b.co', 'see a.co', 'a.co,b.co', 'javascript:alert(1)', 'JavaScript://x.com/%0aalert(1)', 'data:text/html,x', 'mailto:a@b.co', 'a@b.co', 'ftp://a.co', 'file:///etc/passwd', '//evil.com', 'https://nodot', 'https://good.co@evil.co', 'https://u:p@evil.co', 'https://a.co\\@evil.co', 'https://', '.co', '3.5', '', null, 5]) assert.equal(linkOf(text), null, String(text));
+  await pick(c, { links: [{ text: 'example.co.za' }, { text: 'javascript:alert(1)', url: 'https://sneaky.co' }] });
+  const { links } = (await staff.get('/api/admin/overview')).answers.styles.value;
+  assert.deepEqual(links, [{ text: 'example.co.za', note: '', url: 'https://example.co.za' }, { text: 'javascript:alert(1)', note: '' }]);
+  assert.ok(!('url' in (await stored()).links[0]));
+});
+
+test('the printable page: everything on it, nothing on it can run', async () => {
+  const evil = '</style><script>alert(1)</script><img src=x onerror=alert(1)>"\'&';
+  const before = (await c.get('/api/form')).answers;
+  await c.patch({ anything: { value: `line one\n${evil}`, base: before.anything?.rev ?? 0 }, slides: { value: [{ headline: evil }], base: before.slides?.rev ?? 0 } });
+  await pick(c, { picks: ['shelf'], links: [{ text: 'example.co.za/"x', note: evil }, { text: 'javascript:alert(1)' }], why: ['Fonts'] });
+  await staff.json('PATCH', '/api/admin/clients/vape-oasis', { name: evil });
+  const r = await staff.raw('GET', '/api/admin/answers.html?client=vape-oasis'), page = await r.text();
+  await staff.json('PATCH', '/api/admin/clients/vape-oasis', { name: 'Vape Oasis' });
+  assert.match(r.headers.get('content-type'), /^text\/html/);
+  assert.equal(r.headers.get('content-disposition'), null);
+  const csp = r.headers.get('content-security-policy'), css = /<style>([^]*?)<\/style>/.exec(page)[1];
+  assert.ok(csp.startsWith("default-src 'none'; style-src 'sha256-") && !/script|unsafe/.test(csp) && csp.includes(crypto.createHash('sha256').update(css).digest('base64')));
+  assert.doesNotMatch(page, /<script|onerror=alert\(1\)>|href="javascript/i);
+  const tags = new Set([...page.matchAll(/<\/?([a-z0-9]+)/gi)].map(m => m[1]));
+  assert.deepEqual([...tags].filter(x => !['html', 'head', 'meta', 'title', 'style', 'body', 'h1', 'h2', 'h3', 'p', 'ul', 'li', 'img', 'br', 'span', 'a'].includes(x)), []);
+  assert.deepEqual([...page.matchAll(/<img [^>]*>/g)].map(m => m[0]), ['<img src="/samples/shelf-t.webp" alt="">']);
+  assert.ok(page.includes('<a href="https://example.co.za/&#34;x" target="_blank" rel="noopener noreferrer">') && page.includes('<li>javascript:alert(1)</li>'));
+  for (const text of ['line one\n&#60;/style&#62;', 'Likes: Fonts', 'Skipped', 'Not confirmed yet', 'Ask before launch', '@media print']) assert.ok(page.includes(text), text);
 });
 
 test('a pick or a link counts as answered, reasons alone do not', async () => {
   const done = async () => (await staff.get('/api/admin/overview')).progress.done;
   await pick(c, null);
   const none = await done();
-  for (const [value, more] of [[{ why: ['Fonts'] }, 0], [{ picks: ['shelf'] }, 1], [{ links: [{ url: 'a.co' }] }, 1], [{}, 0]]) { await pick(c, value); assert.equal(await done(), none + more, JSON.stringify(value)); }
+  for (const [value, more] of [[{ why: ['Fonts'] }, 0], [{ picks: ['shelf'] }, 1], [{ links: [{ text: 'a.co' }] }, 1], [{}, 0]]) { await pick(c, value); assert.equal(await done(), none + more, JSON.stringify(value)); }
 });
 
 test('exports name the picks and list the links', async () => {
-  await pick(c, { picks: ['shelf'], links: [{ url: 'https://a.co/x', note: '=1+1 <b>' }], why: ['Fonts', 'Photos'] });
+  await pick(c, { picks: ['shelf'], links: [{ text: 'a.co/x', note: '=1+1 <b>' }, { text: 'the *blue* one' }], why: ['Fonts', 'Photos'] });
   const text = async url => (await staff.raw('GET', `/api/admin/${url}`)).text();
-  assert.match(await text('export.md'), /- Shelf \(shelf\)\n- https:\/\/a\.co\/x : =1\+1 \\<b\\>\n- Likes: Fonts, Photos/);
-  assert.match(await text('export.csv'), /"Shelf \(shelf\)\nhttps:\/\/a\.co\/x : =1\+1 <b>\nLikes: Fonts, Photos"/);
+  assert.match(await text('export.md'), /- Shelf \(shelf\)\n- https:\/\/a\.co\/x : =1\+1 \\<b\\>\n- the \\\*blue\\\* one\n- Likes: Fonts, Photos/);
+  assert.match(await text('export.csv'), /"Shelf \(shelf\)\nhttps:\/\/a\.co\/x : =1\+1 <b>\nthe \*blue\* one\nLikes: Fonts, Photos"/);
 });
 
 test('picture sizes are read from every format', async () => {

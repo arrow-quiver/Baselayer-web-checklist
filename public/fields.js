@@ -1,6 +1,6 @@
 // One component per question type. Real inputs sit under every chip.
 import { h, icon, bytes } from './ui.js';
-import { input, undoLine } from './inputs.js';
+import { input, oneTap, undoLine } from './inputs.js';
 import { gallery } from './gallery.js';
 import { clientUrl } from './api.js';
 import { lines, same, hasHours, nounOf, placeName } from './store.js';
@@ -16,14 +16,7 @@ function chips(field, ctx, group) {
   const note = h('p', { class: 'help', role: 'status' });
   const now = () => store.get(field.id);
   const inputs = [];
-  // A double tap is one tap: the second click on the same choice is ignored.
-  let lastBox = null, lastAt = 0;
-  wrap.addEventListener('click', (e) => {
-    if (e.target.tagName !== 'INPUT') return;
-    const now = e.timeStamp, twice = e.detail > 0 && e.target === lastBox && now - lastAt < 400;
-    lastBox = e.target; lastAt = now;
-    if (twice) { e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
+  oneTap(wrap);
   const add = (label, value) => {
     const box = h('input', { type: multi ? 'checkbox' : 'radio', name, value: label });
     box.checked = multi ? (now() || []).includes(value) : value === null ? typeof now() === 'object' && !!now() : now() === value;
@@ -184,6 +177,7 @@ function files(field, ctx, group) {
     const gone = uploads.lost.filter((l) => l.slot === field.id);
     lost.hidden = !gone.length;
     lost.replaceChildren(...gone.map((g) => h('li', { class: 'file' }, h('p', { class: 'warn-t' }, `${g.name} didn't arrive. Please add it again.`),
+      h('button', { type: 'button', class: 'mini wide', 'aria-label': `Choose ${g.name} again`, onclick: () => { pick.click(); instead = g; } }, 'Choose again'),
       h('button', { type: 'button', class: 'mini', 'aria-label': `Forget ${g.name}`, onclick: () => uploads.forget(g) }, icon('x')))));
   }
   group.append(h('div', { class: 'slot-b' }, lost, list, zone), noneChip, say);

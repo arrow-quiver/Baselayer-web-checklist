@@ -6,7 +6,7 @@ import { h, icon, lockup, sheet, bytes, plural, when, ask } from './ui.js';
 import { api, me, clientUrl, slugOk, sendBytes, ApiError } from './api.js';
 import { lines, sampleName } from './store.js';
 import { nameLines } from './boot.js';
-import { picture, readLink } from './gallery.js';
+import { picture } from './gallery.js';
 
 const root = document.getElementById('app');
 const PRODUCT = 'BaseLayer website checklist';
@@ -56,7 +56,7 @@ async function open({ top = false } = {}) {
     const y = scrollY;
     page();
     if (fresh && fresh.where !== location.search) fresh = null; // shown once, on its own page only
-    if (top) { scrollTo(0, 0); root.querySelector('h1')?.focus({ preventScroll: true }); } else scrollTo(0, y);
+    if (top) { scrollTo(0, 0); root.querySelector('.linkbox .btn, h1')?.focus({ preventScroll: true }); } else scrollTo(0, y);
   } catch (e) { if (mine === turn) fail(e); }
 }
 
@@ -146,6 +146,10 @@ async function addPage() {
       const bad = kept.find((l) => !l.name.trim());
       if (bad) return oops('Give each location a name.', places.children[d.locations.indexOf(bad)].querySelector('input'));
       if (!who.name !== !who.email) return oops('To make a login link we need both a name and an email address.', inputs[who.name ? 1 : 0]);
+      if (!d.flags.length && !d.sure) {
+        if (await ask('Nothing ticked', "They'll get the basic questions for a service business. Add anyway?", 'Add client', 'Go back') !== true) return;
+        d.sure = true;
+      }
       btn.disabled = true;
       try {
         const r = await api('POST', '/api/admin/clients', { name: d.name.trim(), welcome: d.welcome.trim() || undefined, flags: d.flags, ...(kept.length && { locations: kept }), ...(who.email && { person: who }) });
@@ -190,12 +194,12 @@ function answer(d, f) {
 function looksEl(d, f) {
   f.samples = d.samples || [];
   const a = d.answers[f.id], v = a?.value;
-  if (!v || !(v.picks?.length || v.links?.length)) return a?.rev > 1 ? [h('p', { class: 'mute' }, 'Cleared'), earlier(d.slug, f, a)] : null;
+  if (!v || !(v.picks?.length || v.links?.length || v.why?.length)) return a?.rev > 1 ? [h('p', { class: 'mute' }, 'Cleared'), earlier(d.slug, f, a)] : null;
   return [v.picks?.length > 0 && h('ul', { class: 'smps small-s' }, v.picks.map((id) => {
     const s = f.samples.find((x) => x.id === id);
     return h('li', { class: 'smp' }, s && h('a', { href: s.src, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${s.name}, the whole page` }, picture(s, true)), h('p', { class: 'smp-n' }, sampleName(f, id)), h('p', { class: 'smp-s' }, s?.retired ? 'Not in the gallery any more' : s?.style));
   })),
-  (v.links || []).map((l) => { const { url } = readLink(l.url); return h('div', { class: 'adm-l' }, h('p', {}, url ? h('a', { class: 'link', href: url, target: '_blank', rel: 'noopener noreferrer' }, l.url) : l.url), l.note && h('p', { class: 'mute' }, l.note)); }),
+  (v.links || []).map((l) => h('div', { class: 'adm-l' }, l.text && h('p', {}, /^https?:\/\//i.test(l.url || '') ? h('a', { class: 'link', href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.text) : l.text), l.note && h('p', { class: 'mute' }, l.note))),
   v.why?.length > 0 && h('p', {}, `They like: ${v.why.join(', ')}`), earlier(d.slug, f, a)];
 }
 
@@ -240,7 +244,7 @@ function linkBox() {
   const field = h('input', { id: 'link', type: 'text', readonly: true, 'aria-label': `Login link for ${name}`, onfocus: () => field.select() });
   field.value = link;
   const done = h('span', { class: 'sr', role: 'status' });
-  const copy = h('button', { class: 'btn lime', type: 'button', onclick: async () => {
+  const copy = h('button', { class: 'btn lime big', type: 'button', onclick: async () => {
     try { await navigator.clipboard.writeText(link); } catch { field.select(); document.execCommand('copy'); }
     copy.textContent = '✓ Copied'; done.textContent = 'Copied';
   } }, 'Copy link');
@@ -260,9 +264,7 @@ function people(list, { title, make, add, client, still }) {
       const r = await make(body);
       if (location.search !== here) return;
       fresh = { where: here, link: r.link, to: body.name, expiresAt: r.expiresAt };
-      await open();
-      const b = root.querySelector('.linkbox');
-      b?.scrollIntoView({ block: 'center' }); b?.querySelector('.btn').focus({ preventScroll: true });
+      await open({ top: true });
     } catch (e) { if (e.status === 401) fail(e); else err.textContent = e.message; } finally { btn.disabled = false; }
   };
   const btn = h('button', { class: 'btn', type: 'submit' }, 'Make a login link');
@@ -316,17 +318,16 @@ async function clientPage(slug) {
       try { await api('PATCH', `/api/admin/clients/${encodeURIComponent(slug)}`, { archived }); await open(); } catch (e) { if (e.status === 401) fail(e); else err.textContent = e.message; }
     };
     const links = linkBox();
-    frame(c.name, bandOf(c.name),
+    frame(c.name, bandOf(c.name), links,
       lead(c.name,
         h('p', { class: 'stat' }, away && 'Archived · ', `${p.done} of ${p.total} answered · ${status}`), meter(p),
         away && h('p', { class: 'mute' }, 'Nobody at this client can log in. Everything they gave us is still here.'),
         h('div', { class: 'row' }, h('a', { class: links ? 'btn' : 'btn lime', href: get('/api/admin/files.zip'), download: true }, 'Download all'),
-          h('a', { class: 'btn', href: get('/api/admin/export.md'), download: true }, 'Export answers'), h('a', { class: 'btn', href: get('/api/admin/export.csv'), download: true }, 'Export as spreadsheet'),
+          h('a', { class: 'btn', href: get('/api/admin/answers.html'), target: '_blank', rel: 'noopener noreferrer' }, 'View answers'), h('a', { class: 'btn', href: get('/api/admin/export.csv'), download: true }, 'Export as spreadsheet'),
           h('a', { class: 'btn', href: `/?client=${encodeURIComponent(slug)}` }, 'Open checklist')),
         h('p', { class: 'help' }, `The download is a ZIP with the answers and ${plural(d.files.length, 'file')} (${bytes(size)}).`),
         h('div', { class: 'row small-row' }, h('button', { class: 'btn small quiet', type: 'button', onclick: () => open() }, 'Refresh'), h('button', { class: 'btn small quiet', type: 'button', onclick: () => rename(c) }, 'Rename'),
           h('button', { class: 'btn small quiet', type: 'button', onclick: () => archive(!away) }, away ? 'Restore' : 'Archive')), err),
-      links,
       people(d.users.filter((u) => u.role === 'client'), { title: 'People', add: 'Give someone a login', client: slug, still: !away, make: (body) => api('POST', '/api/admin/invites', { ...body, role: 'client' }, { client: slug }) }),
       d.form.steps.map((st, i) => {
         const got = st.fields.map((f) => [f, answer(d, f)]), not = got.filter(([, a]) => !a).map(([f]) => f.label.replace(/[?.]$/, ''));
@@ -427,16 +428,16 @@ async function galleryPage() {
       } catch (x) { if (x.status === 401) fail(x); else err.textContent = x.message; } finally { btn.disabled = false; btn.textContent = 'Add to the gallery'; }
     } }, h('label', { class: 'zone' }, pick, icon('up'), name), h('div', { class: 'grid2' }, box('Name', v, 'name', { max: 100 }), box('Style', v, 'style', { max: 100, help: styleHelp })), tagChips(v, 'n'), err, h('div', { class: 'row' }, btn));
 
-    frame('Style gallery', bandOf(''), lead('Style gallery', h('p', { class: 'mute' }, `Clients pick what they like from these. ${plural(shown, 'design')} on show.`)), oops,
-      samples.length ? h('ul', { class: 'smps' }, samples.map(card)) : h('p', { class: 'mute' }, 'No designs yet. Add the first one below.'),
-      h('section', { class: 'rev' }, h('h2', { class: 'h3' }, 'Add your own'), h('p', { class: 'mute' }, 'A screenshot of a whole page works best. A long one is cut off at the bottom.'), form));
+    frame('Style gallery', bandOf(''), lead('Style gallery', h('p', { class: 'mute' }, `Clients pick what they like from these. ${plural(shown, 'design')} on show.`)),
+      h('section', { class: 'rev' }, h('h2', { class: 'h3' }, 'Upload your own'), h('p', { class: 'mute' }, 'A screenshot of a whole page works best. A long one is cut off at the bottom.'), form), oops,
+      samples.length ? h('ul', { class: 'smps' }, samples.map(card)) : h('p', { class: 'mute' }, 'No designs yet. Add the first one.'));
   };
 }
 
 /* ---------- Staff accounts ---------- */
 async function staffPage() {
   const { staff: list } = await api('GET', '/api/admin/staff');
-  return () => frame('Staff accounts', bandOf(''), lead('Staff accounts', h('p', { class: 'mute' }, 'Staff see every client.')), linkBox(),
+  return () => frame('Staff accounts', bandOf(''), linkBox(), lead('Staff accounts', h('p', { class: 'mute' }, 'Staff see every client.')),
     people(list, { title: 'Staff', add: 'Add a staff account', still: true, make: (body) => api('POST', '/api/admin/staff', body) }));
 }
 

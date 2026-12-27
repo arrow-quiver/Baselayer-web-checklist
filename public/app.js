@@ -4,7 +4,7 @@ import { Store, answered, count, lines, storeGaps, nounOf, placeName } from './s
 import { Uploads } from './uploads.js';
 import { Sender } from './sender.js';
 import { fieldEl, clashBox } from './fields.js';
-import { oddLinks, picture } from './gallery.js';
+import { picture } from './gallery.js';
 import { welcome } from './boot.js';
 
 const root = document.getElementById('app');
@@ -233,7 +233,7 @@ function stripText() {
     if (sender.offline) return [`No signal. We'll finish when it's back`, 'review'];
     return [n ? 'Finishing when your uploads are done' : 'Finishing', 'review'];
   }
-  if (sentNote) return ['✓ Finished. Everything is saved', 'done'];
+  if (sentNote && !n && !bad && !store.pending.size) return ['✓ Finished. Everything is saved', 'done'];
   if (sender.error === 'problems' && bad && !store.submittedAt) return ['Not finished yet. Something needs a look', 'review', true];
   if (n) {
     const at = pageOf(live[0].slot);
@@ -282,6 +282,8 @@ function go(id, field, want) {
 }
 addEventListener('popstate', () => { if (store && page && valid(place()) && place() !== page) { store.flush(); show(place()); } });
 
+const titled = (title) => { document.title = staff() ? `${store.client.name} (staff view) · ${title}` : `${title} · ${store.client.name} checklist`; };
+
 function show(id, { quiet = false, field = null, want = null, keep = false } = {}) {
   ac?.abort(); ac = new AbortController();
   page = id;
@@ -296,8 +298,7 @@ function show(id, { quiet = false, field = null, want = null, keep = false } = {
   barEl.setAttribute('aria-valuenow', at);
   barEl.setAttribute('aria-valuetext', i < 0 ? 'Review and finish' : `Step ${at} of ${all.length}`);
   barEl.firstChild.style.transform = `scaleX(${at / (all.length + 1)})`;
-  const title = i < 0 ? (page === 'done' ? 'Finished' : 'Review and finish') : all[i].title;
-  document.title = staff() ? `${store.client.name} (staff view) · ${title}` : `${title} · ${store.client.name} checklist`;
+  if (page !== 'done') titled(i < 0 ? 'Review and finish' : all[i].title); // the last page names itself
   drawNav(); drawCrumb(); drawStrip();
   if (keep) { scrollTo(0, y); return; }
   scrollTo(0, 0);
@@ -305,7 +306,6 @@ function show(id, { quiet = false, field = null, want = null, keep = false } = {
   if (field) {
     const q = document.getElementById(`q-${field}`);
     const open = want === 'hours' ? [...q.querySelectorAll('.hours input[type=text]')].find((x) => !x.value.trim())
-      : want === 'link' ? q.querySelector('[aria-invalid=true]')
       : want === 'confirm' ? q.querySelector('.store [aria-pressed=false]') : null;
     const at2 = open || q?.querySelector('input,textarea,button');
     at2?.focus({ preventScroll: true });
@@ -356,14 +356,17 @@ function review() {
 
   /* Anything that would be left behind, with a way to fix each one right here. */
   const issues = h('section', { class: 'rev issues', 'aria-label': 'Needs a look' });
+  let instead = null; // the chosen file takes the place of this one
+  const pick = h('input', { type: 'file', multiple: true, class: 'sr', tabindex: '-1', 'aria-hidden': 'true', onchange: () => { uploads.add(instead.slot, [...pick.files], instead); pick.value = ''; } });
+  const swap = (i) => { instead = i; pick.click(); };
   const issue = (p) => {
     const row = (title, why, ...btns) => h('li', {}, h('div', { class: 'file-b' }, h('p', { class: 'iss-t' }, title), h('p', { class: 'file-s bad' }, why)), h('div', { class: 'row' }, btns));
     const small = (text, onclick, label) => h('button', { type: 'button', class: 'btn small', onclick, 'aria-label': label }, text);
     if (p.kind === 'file') {
       const i = p.item;
-      return row(i.name, i.error, i.fix === 'retry' && small('Retry', () => uploads.retry(i), `Retry ${i.name}`), i.fix !== 'retry' && small('Choose another', () => go(owner(i.slot).id, i.slot), `Choose another file instead of ${i.name}`), small('Remove', () => uploads.cancel(i), `Remove ${i.name}`));
+      return row(i.name, i.error, i.fix === 'retry' && small('Retry', () => uploads.retry(i), `Retry ${i.name}`), i.fix !== 'retry' && small('Choose another', () => swap(i), `Choose another file instead of ${i.name}`), small('Remove', () => uploads.cancel(i), `Remove ${i.name}`));
     }
-    if (p.kind === 'lost') return row(p.item.name, "This didn't arrive. The page was closed too soon.", small('Add it again', () => go(owner(p.item.slot).id, p.item.slot), `Add ${p.item.name} again`), small('Remove', () => uploads.forget(p.item), `Remove ${p.item.name}`));
+    if (p.kind === 'lost') return row(p.item.name, "This didn't arrive. The page was closed too soon.", small('Add it again', () => swap(p.item), `Add ${p.item.name} again`), small('Remove', () => uploads.forget(p.item), `Remove ${p.item.name}`));
     const f = owner(p.id)?.fields.find((k) => k.id === p.id);
     return h('li', {}, h('p', { class: 'iss-t' }, labelOf(p.id)), clashBox(store, f), p.kind === 'refused' && h('div', { class: 'row' }, jump(p.id, 'Answer it again')));
   };
@@ -407,11 +410,10 @@ function review() {
         for (const { row, days: d } of g.noHours) { const k = d.length === 3 ? 'Opening' : d.join(' and '); days.set(k, [...(days.get(k) || []), row]); }
         return [...[...days].map(([d, l]) => jump(f.id, `${d} hours: ${names(l)}`, 'hours')), g.unconfirmed.length && jump(f.id, `Check the details: ${names(g.unconfirmed)}`, 'confirm')].filter(Boolean);
       });
-      for (const f of st.fields) if (f.type === 'gallery' && oddLinks(store, f.id)) gaps.push(jump(f.id, 'A website link needs a look', 'link'));
       el.replaceChildren(...[
         h('div', { class: 'rev-h' }, h('h2', { class: 'h3' }, st.title), h('button', { type: 'button', class: 'btn small', 'aria-label': `${got.length ? 'Edit' : 'Fill in'} ${st.title}`, onclick: () => go(st.id) }, got.length ? 'Edit' : 'Fill in')),
         got.length > 0 && h('dl', {}, got.map((f) => h('div', {}, h('dt', {}, f.label), h('dd', { class: f.type === 'stores' ? 'many' : null }, value(f))))),
-        got.length === 0 && !gaps.length ? h('p', { class: 'mute' }, 'Skipped for now.')
+        got.length === 0 ? h('p', { class: 'mute' }, 'Skipped for now.')
           : (gaps.length + not.length) > 0 && h('div', { class: 'skipped' }, h('p', {}, gaps.length ? 'Still open' : 'Skipped'), gaps, not.map((f) => jump(f.id, labelOf(f.id)))),
       ].filter(Boolean));
     };
@@ -437,27 +439,33 @@ function review() {
     crumb('Last look'),
     h('h1', { tabindex: '-1' }, 'Review and finish'),
     h('p', { class: 'talk' }, sent && store.changed ? "You've changed things since you finished. Your changes are saved. Tap Finish again when you're done." : sent ? `You finished this on ${when(store.submittedAt)}. Nothing has changed since.` : n === total ? 'Everything is filled in. Have a quick look, then finish.' : `You've answered ${n} of ${total}. Gaps are fine: finish as it is and we'll sort out the rest together.`),
-    err, issues, wait,
+    err, issues, pick, wait,
     h('div', { class: 'revs' }, steps().map(stepBlock)), foot);
 }
 
 function done() {
   if (!store.submittedAt) { history.replaceState(null, '', '#review'); page = 'review'; return review(); }
   const next = [['We read everything', 'If something is unclear, we get in touch.'], ['We design your first concept', 'Built from your answers, your files and what you like.'], ['You tell us what to change', pageOf('show_products') ? 'Then we build it and connect it to Till.' : 'Then we build it and put it live.']];
-  const files = h('p', { class: 'sending', role: 'status' });
-  const draw = () => {
-    const n = uploads.active.length;
-    const text = sender.follow && n ? `${plural(n, 'file')} still uploading. Keep this page open until ${n === 1 ? "it's" : "they're"} done.` : '';
-    if (files.textContent !== text) files.textContent = text;
+  const name = user.name.split(' ')[0], changed = store.changed && !sender.follow;
+  const mark = h('span', { class: 'done-m', 'aria-hidden': 'true' }), head = h('h1', { tabindex: '-1' }), wait = h('p', { class: 'sending', role: 'status' });
+  const look = h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => go('review') }, 'Take a look'));
+  let last = '';
+  const draw = () => { // "Everything is saved" only when it is
+    const n = uploads.active.length, saving = store.pending.size > 0, bad = sender.problems().length;
+    const key = [n, saving, bad].join();
+    if (key === last) return;
+    last = key;
+    mark.replaceChildren(icon(n || saving ? 'up' : 'tick'));
+    head.textContent = n || saving ? 'Almost done' : bad ? `Thank you, ${name}` : `Thank you, ${name}. Everything is saved.`;
+    titled(n || saving ? 'Almost done' : 'Finished');
+    wait.textContent = n ? `Keep this page open while ${plural(n, 'file')} ${n === 1 ? 'finishes' : 'finish'}.` : saving ? 'Keep this page open while we save your last changes.' : bad ? `Everything else is saved, but ${bad === 1 ? 'one thing' : `${bad} things`} didn't make it.` : '';
+    look.hidden = !bad;
   };
   draw();
-  uploads.addEventListener('change', draw, { signal: ac.signal });
-  const changed = store.changed && !sender.follow;
-  return h('div', { class: 'view done' },
-    h('span', { class: 'done-m', 'aria-hidden': 'true' }, icon('tick')),
-    h('h1', { tabindex: '-1' }, `Thank you, ${user.name.split(' ')[0]}. Everything is saved.`),
+  for (const [t, ev] of [[uploads, 'change'], [sender, 'change'], [store, 'synced'], [store, 'change'], [store, 'conflict']]) t.addEventListener(ev, draw, { signal: ac.signal });
+  return h('div', { class: 'view done' }, mark, head,
     h('p', { class: 'lead' }, changed ? "You've changed things since you finished. Tap Finish again when you're done." : `You finished on ${when(store.submittedAt)}.`),
-    files,
+    wait, look,
     h('h2', { class: 'h3' }, 'What happens next'),
     h('ol', { class: 'next' }, next.map(([a, b]) => h('li', {}, h('b', {}, a), h('span', { class: 'mute' }, b)))),
     h('p', { class: 'mute' }, 'Thought of something else? Come back and change anything, any time. Questions? ', mail()),

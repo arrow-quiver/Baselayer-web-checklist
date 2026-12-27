@@ -15,9 +15,10 @@
     { "id": "f_logo", "type": "files", "secs": 40, "label": "Your logo", "help": "The original design file is best: AI, EPS, CDR, SVG or PDF. A large PNG also works." },
     { "id": "f_slides", "type": "files", "secs": 25, "when": "shop", "label": "Banners, specials and promo artwork", "help": "Posters, flyers or social posts you want on the site." },
     { "id": "f_slides", "type": "files", "secs": 25, "when": "!shop", "label": "Flyers, posters and promo artwork", "help": "Anything you already use to promote yourself, social posts too." },
-    { "id": "f_photos", "type": "files", "secs": 30, "when": "shop", "label": "Photos of your team and place", "help": "Straight from your phone is fine." },
-    { "id": "f_photos", "type": "files", "secs": 30, "when": "!shop", "label": "Photos of your work and team", "help": "Past jobs, before and after, the people behind it. Straight from your phone is fine." },
-    { "id": "f_products", "type": "files", "secs": 25, "when": "shop", "label": "Product photos", "help": "Only the good ones you have at hand. We'll sort out the full list together with you." },
+    { "id": "f_photos", "type": "files", "secs": 35, "when": ["shop", "premises"], "label": "Photos", "help": "Your place, your team and your products. Straight from your phone is fine." },
+    { "id": "f_photos", "type": "files", "secs": 35, "when": ["shop", "!premises"], "label": "Photos", "help": "Your team and your products. Straight from your phone is fine." },
+    { "id": "f_photos", "type": "files", "secs": 35, "when": ["!shop", "premises"], "label": "Photos", "help": "Your place, your team and your work. Straight from your phone is fine." },
+    { "id": "f_photos", "type": "files", "secs": 35, "when": ["!shop", "!premises"], "label": "Photos", "help": "Your team and your work, before and after too. Straight from your phone is fine." },
     { "id": "f_other", "type": "files", "secs": 20, "label": "Anything else", "help": "Brand guide, brochures, price lists, videos." }
    ]
   },
@@ -50,8 +51,6 @@
    "title": "Look and feel",
    "talk": "Go with your gut here. We'll design from what you pick.",
    "fields": [
-    { "id": "mood", "type": "multi", "secs": 15, "max": 3, "label": "Pick up to three words for the site", "options": ["Clean", "Bold", "Premium", "Fun", "Warm", "Dark and moody", "Bright", "Minimal"] },
-    { "id": "background", "type": "single", "secs": 8, "label": "Dark or light background?", "options": ["Dark", "Light", "You choose"] },
     { "id": "colours", "type": "text", "secs": 20, "label": "Colours to use or avoid", "placeholder": "Use our blue, avoid red", "maxLength": 300 },
     { "id": "styles", "type": "gallery", "secs": 60, "label": "Which of these feel right?", "help": "Tap any you like. Tap the corner to see it bigger.", "maxPicks": 6, "maxLinks": 5, "why": ["Colours", "Layout", "Photos", "Fonts", "Overall feel"] }
    ]

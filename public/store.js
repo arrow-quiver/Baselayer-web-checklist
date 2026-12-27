@@ -238,7 +238,7 @@ export class Store extends EventTarget {
     const picks = (value.picks || []).filter((k) => d.samples.some((x) => x.id === k));
     if (picks.length === (value.picks || []).length) return;
     const gone = value.picks.filter((k) => !picks.includes(k));
-    const kept = picks.length || value.links?.length ? { ...value, picks } : null;
+    const kept = picks.length || value.links?.length || value.why?.length ? { ...value, picks } : null;
     this.set(id, kept);
     this.emit('conflict', id); this.emit('mended', { id, gone });
     this.field(id).samples = d.samples;
@@ -329,7 +329,7 @@ export function lines(f, v) {
   if (f.type === 'stores') return v.map((r) => [r.name, r.address, r.phone, r.whatsapp && `WhatsApp ${r.whatsapp}`, r.email, hoursText(r) || 'no hours yet'].filter(Boolean).join(' · '));
   if (f.type === 'slides') return v.map((r) => [r.headline, r.link, r.dates].filter(Boolean).join(' · ')).filter(Boolean);
   if (f.type === 'gallery') {
-    const out = [v.picks?.length && v.picks.map((id) => sampleName(f, id)).join(', '), ...(v.links || []).map((l) => (l.note ? `${l.url} · ${l.note}` : l.url)), v.why?.length && `Likes: ${v.why.join(', ')}`].filter(Boolean);
+    const out = [v.picks?.length && v.picks.map((id) => sampleName(f, id)).join(', '), ...(v.links || []).map((l) => [l.text, l.note].filter(Boolean).join(' · ')), v.why?.length && `Likes: ${v.why.join(', ')}`].filter(Boolean);
     return out.length ? out : ['Empty'];
   }
   if (Array.isArray(v)) return [v.join(', ')];

@@ -45,14 +45,15 @@ export function mergeRows(from, mine, theirs, max) {
 export const leftOut = (kept, other) => { const have = new Set((kept || []).map(text)); return (other || []).filter((r) => !have.has(text(r))); };
 
 // The gallery: picks and links are sets, so two people adding or removing is no clash. Only two
-// different notes on the same link are, or more than fits. Then he gets both versions in full.
+// different notes on the same site are, or more than fits. Then he gets both versions in full.
 const looks = (v) => ({ picks: v?.picks || [], links: v?.links || [], why: v?.why || [] });
 export function mergeLooks(from, mine, theirs, { maxPicks = 6, maxLinks = 5 } = {}) {
   const [o, m, t] = [from, mine, theirs].map(looks);
   const set = (k) => { const gone = o[k].filter((x) => !m[k].includes(x)); return [...t[k].filter((x) => !gone.includes(x)), ...m[k].filter((x) => !o[k].includes(x) && !t[k].includes(x))]; };
-  const at = (v, url) => v.links.find((l) => l.url === url), links = [];
-  for (const url of new Set([...t.links, ...m.links].map((l) => l.url))) {
-    const was = at(o, url), a = at(m, url), b = at(t, url);
+  if ([o, m, t].some((v) => new Set(v.links.map((l) => l.text)).size !== v.links.length)) return null; // the same site twice: which is which?
+  const at = (v, text) => v.links.find((l) => l.text === text), links = [];
+  for (const text of new Set([...t.links, ...m.links].map((l) => l.text))) {
+    const was = at(o, text), a = at(m, text), b = at(t, text);
     if (!a || !b) { // added by one of us, or removed by one: keep it only if it is new, or its note was changed since
       const kept = a || b;
       if (!was || (kept.note || '') !== (was.note || '')) links.push(kept);
@@ -60,7 +61,7 @@ export function mergeLooks(from, mine, theirs, { maxPicks = 6, maxLinks = 5 } = 
     }
     const [x, y, z] = [was, a, b].map((l) => l?.note || '');
     if (y !== z && y !== x && z !== x) return null;
-    links.push({ url, note: y === x ? z : y });
+    links.push({ text, note: y === x ? z : y });
   }
   const picks = set('picks');
   if (picks.length > maxPicks || links.length > maxLinks) return null;

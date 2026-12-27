@@ -29,6 +29,18 @@ export function input({ type = 'text', id, value, max, placeholder, describedby,
   return [el, left];
 }
 
+// A double tap is one tap: the second click on the same choice is ignored.
+export function oneTap(el, what = 'input') {
+  let last = null, at = 0;
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest(what);
+    if (!t) return;
+    const twice = e.detail > 0 && t === last && e.timeStamp - at < 400;
+    last = t; at = e.timeStamp;
+    if (twice) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+}
+
 // Says something happened and offers to take it back, for ten seconds or until the next change.
 // Call clear() on every change, before offer().
 export function undoLine() {
