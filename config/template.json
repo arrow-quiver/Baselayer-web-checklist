@@ -1,9 +1,25 @@
 {
  "flags": [
-  { "id": "premises", "label": "Has places people visit", "help": "Shops, branches or an office. Asks for addresses and opening hours." },
-  { "id": "shop", "label": "Sells online", "help": "Asks about products, payment and getting orders to customers." },
-  { "id": "till", "label": "Uses Till", "help": "Products come from Till, so we ask how the website should follow it." },
-  { "id": "age", "label": "Sells age-restricted products", "help": "Vapes, alcohol and so on. Asks how to check people are 18 or older." }
+  {
+   "id": "premises",
+   "label": "Has places people visit",
+   "help": "Shops, branches or an office. Asks for addresses and opening hours."
+  },
+  {
+   "id": "shop",
+   "label": "Sells online",
+   "help": "Asks about products, payment and getting orders to customers."
+  },
+  {
+   "id": "till",
+   "label": "Uses Till",
+   "help": "Products come from Till, so we ask how the website should follow it."
+  },
+  {
+   "id": "age",
+   "label": "Sells age-restricted products",
+   "help": "Vapes, alcohol and so on. Asks how to check people are 18 or older."
+  }
  ],
  "title": "Website checklist",
  "steps": [
@@ -12,14 +28,80 @@
    "title": "Your files",
    "talk": "Start with your logo. Short on time? The logo alone is a great start. Everything here is optional.",
    "fields": [
-    { "id": "f_logo", "type": "files", "secs": 40, "label": "Your logo", "help": "The original design file is best: AI, EPS, CDR, SVG or PDF. A large PNG also works." },
-    { "id": "f_slides", "type": "files", "secs": 25, "when": "shop", "label": "Banners, specials and promo artwork", "help": "Posters, flyers or social posts you want on the site." },
-    { "id": "f_slides", "type": "files", "secs": 25, "when": "!shop", "label": "Flyers, posters and promo artwork", "help": "Anything you already use to promote yourself, social posts too." },
-    { "id": "f_photos", "type": "files", "secs": 35, "when": ["shop", "premises"], "label": "Photos", "help": "Your place, your team and your products. Straight from your phone is fine." },
-    { "id": "f_photos", "type": "files", "secs": 35, "when": ["shop", "!premises"], "label": "Photos", "help": "Your team and your products. Straight from your phone is fine." },
-    { "id": "f_photos", "type": "files", "secs": 35, "when": ["!shop", "premises"], "label": "Photos", "help": "Your place, your team and your work. Straight from your phone is fine." },
-    { "id": "f_photos", "type": "files", "secs": 35, "when": ["!shop", "!premises"], "label": "Photos", "help": "Your team and your work, before and after too. Straight from your phone is fine." },
-    { "id": "f_other", "type": "files", "secs": 20, "label": "Anything else", "help": "Brand guide, brochures, price lists, videos." }
+    {
+     "id": "f_logo",
+     "type": "files",
+     "secs": 40,
+     "label": "Your logo",
+     "help": "The original design file is best: AI, EPS, CDR, SVG or PDF. A large PNG also works."
+    },
+    {
+     "id": "f_slides",
+     "type": "files",
+     "secs": 25,
+     "when": "shop",
+     "label": "Banners, specials and promo artwork",
+     "help": "Posters, flyers or social posts you want on the site."
+    },
+    {
+     "id": "f_slides",
+     "type": "files",
+     "secs": 25,
+     "when": "!shop",
+     "label": "Flyers, posters and promo artwork",
+     "help": "Anything you already use to promote yourself, social posts too."
+    },
+    {
+     "id": "f_photos",
+     "type": "files",
+     "secs": 35,
+     "when": [
+      "shop",
+      "premises"
+     ],
+     "label": "Photos",
+     "help": "Your place, your team and your products. Straight from your phone is fine."
+    },
+    {
+     "id": "f_photos",
+     "type": "files",
+     "secs": 35,
+     "when": [
+      "shop",
+      "!premises"
+     ],
+     "label": "Photos",
+     "help": "Your team and your products. Straight from your phone is fine."
+    },
+    {
+     "id": "f_photos",
+     "type": "files",
+     "secs": 35,
+     "when": [
+      "!shop",
+      "premises"
+     ],
+     "label": "Photos",
+     "help": "Your place, your team and your work. Straight from your phone is fine."
+    },
+    {
+     "id": "f_photos",
+     "type": "files",
+     "secs": 35,
+     "when": [
+      "!shop",
+      "!premises"
+     ],
+     "label": "Photos",
+     "help": "Your team and your work, before and after too. Straight from your phone is fine."
+    },
+    {
+     "id": "f_other",
+     "type": "files",
+     "secs": 20,
+     "label": "Anything else",
+     "help": "Brand guide, brochures, price lists, videos."
+    }
    ]
   },
   {
@@ -27,11 +109,67 @@
    "title": "Your business",
    "talk": "Now the basics. If we filled something in for you, just check that it's right.",
    "fields": [
-    { "id": "brand_name", "type": "single", "secs": 10, "label": "How should your name appear?", "options": ["{client}"], "other": true },
-    { "id": "stores", "type": "stores", "secs": 110, "when": ["premises", "shop"], "label": "Your stores", "noun": ["store", "stores"], "defaultFrom": "locations" },
-    { "id": "stores", "type": "stores", "secs": 110, "when": ["premises", "!shop"], "label": "Where people can find you", "noun": ["branch", "branches"], "defaultFrom": "locations" },
-    { "id": "contact", "type": "text", "secs": 35, "when": "!premises", "label": "Contact details to show on the site", "placeholder": "Phone, WhatsApp and email", "maxLength": 300 },
-    { "id": "launch", "type": "single", "secs": 10, "label": "When would you like the site live?", "options": ["As soon as possible", "Within 1 month", "Within 2 to 3 months", "No rush"] }
+    {
+     "id": "brand_name",
+     "type": "single",
+     "secs": 10,
+     "label": "How should your name appear?",
+     "options": [
+      "{client}"
+     ],
+     "other": true
+    },
+    {
+     "id": "stores",
+     "type": "stores",
+     "secs": 110,
+     "when": [
+      "premises",
+      "shop"
+     ],
+     "label": "Your stores",
+     "noun": [
+      "store",
+      "stores"
+     ],
+     "defaultFrom": "locations"
+    },
+    {
+     "id": "stores",
+     "type": "stores",
+     "secs": 110,
+     "when": [
+      "premises",
+      "!shop"
+     ],
+     "label": "Where people can find you",
+     "noun": [
+      "branch",
+      "branches"
+     ],
+     "defaultFrom": "locations"
+    },
+    {
+     "id": "contact",
+     "type": "text",
+     "secs": 35,
+     "when": "!premises",
+     "label": "Contact details to show on the site",
+     "placeholder": "Phone, WhatsApp and email",
+     "maxLength": 300
+    },
+    {
+     "id": "launch",
+     "type": "single",
+     "secs": 10,
+     "label": "When would you like the site live?",
+     "options": [
+      "As soon as possible",
+      "Within 1 month",
+      "Within 2 to 3 months",
+      "No rush"
+     ]
+    }
    ]
   },
   {
@@ -40,10 +178,46 @@
    "when": "!shop",
    "talk": "Tell us like you'd tell a new customer. Rough notes are fine, we'll polish the words.",
    "fields": [
-    { "id": "offer", "type": "textarea", "secs": 60, "label": "What do you offer?", "help": "A short list is perfect. Start with what you want more of.", "maxLength": 2000 },
-    { "id": "areas", "type": "text", "secs": 20, "label": "Which areas do you serve?", "placeholder": "Suburbs, towns or countrywide", "maxLength": 500 },
-    { "id": "get_in_touch", "type": "multi", "secs": 12, "label": "How should people get in touch?", "options": ["Call us", "WhatsApp", "Form on the site", "Book a time online", "Email"] },
-    { "id": "reviews", "type": "single", "secs": 10, "label": "Do you have reviews we can show?", "options": ["Yes, on Google", "Yes, somewhere else", "Not yet"] }
+    {
+     "id": "offer",
+     "type": "textarea",
+     "secs": 60,
+     "label": "What do you offer?",
+     "help": "A short list is perfect. Start with what you want more of.",
+     "maxLength": 2000
+    },
+    {
+     "id": "areas",
+     "type": "text",
+     "secs": 20,
+     "label": "Which areas do you serve?",
+     "placeholder": "Suburbs, towns or countrywide",
+     "maxLength": 500
+    },
+    {
+     "id": "get_in_touch",
+     "type": "multi",
+     "secs": 12,
+     "label": "How should people get in touch?",
+     "options": [
+      "Call us",
+      "WhatsApp",
+      "Form on the site",
+      "Book a time online",
+      "Email"
+     ]
+    },
+    {
+     "id": "reviews",
+     "type": "single",
+     "secs": 10,
+     "label": "Do you have reviews we can show?",
+     "options": [
+      "Yes, on Google",
+      "Yes, somewhere else",
+      "Not yet"
+     ]
+    }
    ]
   },
   {
@@ -51,8 +225,30 @@
    "title": "Look and feel",
    "talk": "Go with your gut here. We'll design from what you pick.",
    "fields": [
-    { "id": "colours", "type": "text", "secs": 20, "label": "Colours to use or avoid", "placeholder": "Use our blue, avoid red", "maxLength": 300 },
-    { "id": "styles", "type": "gallery", "secs": 60, "label": "Which of these feel right?", "help": "Tap any you like. Tap the corner to see it bigger.", "maxPicks": 6, "maxLinks": 5, "why": ["Colours", "Layout", "Photos", "Fonts", "Overall feel"] }
+    {
+     "id": "colours",
+     "type": "text",
+     "secs": 20,
+     "label": "Colours to use or avoid",
+     "placeholder": "Use our blue, avoid red",
+     "maxLength": 300
+    },
+    {
+     "id": "styles",
+     "type": "gallery",
+     "secs": 60,
+     "label": "Which of these feel right?",
+     "help": "Tap any you like. Tap the corner to see it bigger.",
+     "maxPicks": 6,
+     "maxLinks": 5,
+     "why": [
+      "Colours",
+      "Layout",
+      "Photos",
+      "Fonts",
+      "Overall feel"
+     ]
+    }
    ]
   },
   {
@@ -60,73 +256,354 @@
    "title": "Home page",
    "talk": "This is the first thing people see. One good line is enough to start.",
    "fields": [
-    { "id": "slides", "type": "slides", "secs": 50, "when": "shop", "label": "What should your slides say?", "help": "The big banners at the top. For example: \"Winter specials, 20% off until Sunday\".", "maxItems": 5 },
-    { "id": "slides", "type": "slides", "secs": 50, "when": "!shop", "label": "What should your slides say?", "help": "The big banners at the top. For example: \"Family-run since 2009\" or \"Free quotes, seven days a week\".", "maxItems": 5 },
-    { "id": "home_sections", "type": "multi", "secs": 15, "when": "shop", "label": "What goes below the slides?", "options": ["New arrivals", "Best sellers", "Specials", "Browse by brand", "Browse by category", "Reviews", "About us"] },
-    { "id": "home_sections", "type": "multi", "secs": 15, "when": "!shop", "label": "What goes below the slides?", "options": ["What we do", "Past work", "Reviews", "Meet the team", "Common questions", "About us", "Contact us"] }
+    {
+     "id": "slides",
+     "type": "slides",
+     "secs": 50,
+     "when": "shop",
+     "label": "What should your slides say?",
+     "help": "The big banners at the top. For example: \"Winter specials, 20% off until Sunday\".",
+     "maxItems": 5
+    },
+    {
+     "id": "slides",
+     "type": "slides",
+     "secs": 50,
+     "when": "!shop",
+     "label": "What should your slides say?",
+     "help": "The big banners at the top. For example: \"Family-run since 2009\" or \"Free quotes, seven days a week\".",
+     "maxItems": 5
+    },
+    {
+     "id": "home_sections",
+     "type": "multi",
+     "secs": 15,
+     "when": "shop",
+     "label": "What goes below the slides?",
+     "options": [
+      "New arrivals",
+      "Best sellers",
+      "Specials",
+      "Browse by brand",
+      "Browse by category",
+      "Reviews",
+      "About us"
+     ]
+    },
+    {
+     "id": "home_sections",
+     "type": "multi",
+     "secs": 15,
+     "when": "!shop",
+     "label": "What goes below the slides?",
+     "options": [
+      "What we do",
+      "Past work",
+      "Reviews",
+      "Meet the team",
+      "Common questions",
+      "About us",
+      "Contact us"
+     ]
+    }
    ]
   },
   {
    "id": "products",
    "title": "Products and Till",
-   "when": ["shop", "till"],
+   "when": [
+    "shop",
+    "till"
+   ],
    "talk": "You'll manage products once, in Till, and the website follows. Tell us how it should behave.",
    "fields": [
-    { "id": "show_products", "type": "single", "secs": 12, "label": "Which products go online?", "options": ["Everything in Till", "Only the ones we choose", "Not sure"] },
-    { "id": "stock_from", "type": "multi", "secs": 12, "when": "premises", "label": "Which stores' stock sells online?", "optionsFrom": "locations" },
-    { "id": "categories", "type": "text", "secs": 30, "label": "Main product categories", "help": "The words you'd want in the menu. Leave it if Till already has them right.", "maxLength": 500 },
-    { "id": "sold_out", "type": "single", "secs": 10, "label": "When something sells out", "options": ["Show it as sold out", "Hide it", "Offer \"notify me\"", "Not sure"] }
+    {
+     "id": "show_products",
+     "type": "single",
+     "secs": 12,
+     "label": "Which products go online?",
+     "options": [
+      "Everything in Till",
+      "Only the ones we choose",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "stock_from",
+     "type": "multi",
+     "secs": 12,
+     "when": "premises",
+     "label": "Which stores' stock sells online?",
+     "optionsFrom": "locations"
+    },
+    {
+     "id": "categories",
+     "type": "text",
+     "secs": 30,
+     "label": "Main product categories",
+     "help": "The words you'd want in the menu. Leave it if Till already has them right.",
+     "maxLength": 500
+    }
    ]
   },
   {
    "id": "products",
    "title": "Your products",
-   "when": ["shop", "!till"],
+   "when": [
+    "shop",
+    "!till"
+   ],
    "talk": "A rough picture is enough. We'll help you get the full list onto the site.",
    "fields": [
-    { "id": "product_list", "type": "single", "secs": 12, "label": "Where is your product list now?", "options": ["On our current website", "In a spreadsheet", "In another system", "Nowhere yet", "Not sure"] },
-    { "id": "product_count", "type": "single", "secs": 8, "label": "About how many products?", "options": ["Up to 50", "50 to 500", "More than 500", "Not sure"] },
-    { "id": "categories", "type": "text", "secs": 30, "label": "Main product categories", "help": "The words you'd want in the menu.", "maxLength": 500 },
-    { "id": "sold_out", "type": "single", "secs": 10, "label": "When something sells out", "options": ["Show it as sold out", "Hide it", "Offer \"notify me\"", "Not sure"] }
+    {
+     "id": "product_list",
+     "type": "single",
+     "secs": 12,
+     "label": "Where is your product list now?",
+     "options": [
+      "On our current website",
+      "In a spreadsheet",
+      "In another system",
+      "Nowhere yet",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "product_count",
+     "type": "single",
+     "secs": 8,
+     "label": "About how many products?",
+     "options": [
+      "Up to 50",
+      "50 to 500",
+      "More than 500",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "categories",
+     "type": "text",
+     "secs": 30,
+     "label": "Main product categories",
+     "help": "The words you'd want in the menu.",
+     "maxLength": 500
+    }
    ]
   },
   {
    "id": "orders",
-   "title": "Orders and last bits",
+   "title": "Payments and domain",
    "when": "shop",
-   "talk": "Last one. No passwords or bank details needed: we'll sort those out with you later.",
+   "talk": "Last one. Names only, please: no passwords, keys or bank details. We'll sort those out with you later.",
    "fields": [
-    { "id": "pay_methods", "type": "multi", "secs": 12, "label": "How can customers pay online?", "options": ["Card", "Instant EFT", "Manual EFT", "Pay on collection", "Not sure"] },
-    { "id": "getting_orders", "type": "multi", "secs": 12, "label": "How do customers get their orders?", "options": ["Courier", "We deliver ourselves", "They collect", "Not sure"] },
-    { "id": "age_check", "type": "multi", "secs": 12, "when": "age", "label": "How do you check online buyers are 18 or older?", "options": ["Tick box on the site", "ID number at checkout", "ID checked on delivery", "We don't yet", "Not sure"] },
-    { "id": "anything", "type": "textarea", "secs": 35, "label": "Anything else we should know?", "help": "Including anything that bugs you about your current site, if you have one.", "maxLength": 3000 }
+    {
+     "id": "gateways",
+     "type": "text",
+     "secs": 20,
+     "label": "Which payment gateways do you have set up?",
+     "help": "The services that take payments online for you now. Leave it blank if there are none.",
+     "placeholder": "Bob Pay, PayFast, Yoco",
+     "maxLength": 300
+    },
+    {
+     "id": "couriers",
+     "type": "text",
+     "secs": 20,
+     "label": "Which courier services do you have set up?",
+     "help": "Whatever books or tracks your deliveries now. Leave it blank if there are none.",
+     "placeholder": "Bob Go, The Courier Guy, Pudo",
+     "maxLength": 300
+    },
+    {
+     "id": "getting_orders",
+     "type": "multi",
+     "secs": 12,
+     "label": "How do customers get their orders?",
+     "options": [
+      "Courier",
+      "We deliver ourselves",
+      "They collect",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "age_check",
+     "type": "multi",
+     "secs": 12,
+     "when": "age",
+     "label": "How do you check online buyers are 18 or older?",
+     "options": [
+      "Tick box on the site",
+      "ID number at checkout",
+      "ID checked on delivery",
+      "We don't yet",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "domain_at",
+     "type": "single",
+     "secs": 10,
+     "label": "Where is your domain name registered?",
+     "help": "Your web address, like yourname.co.za. It's the company you pay for it each year.",
+     "options": [
+      "We don't have one yet",
+      "GoDaddy",
+      "Domains.co.za",
+      "Afrihost",
+      "xneelo",
+      "Not sure"
+     ],
+     "other": true
+    },
+    {
+     "id": "takeover",
+     "type": "single",
+     "secs": 12,
+     "label": "Should we look after your domain and hosting?",
+     "help": "We'd handle renewals and the technical side. We'll agree the cost with you before anything moves.",
+     "options": [
+      "Yes, both",
+      "Only the domain",
+      "Only the hosting",
+      "No, we'll do it ourselves",
+      "Tell me more first"
+     ]
+    },
+    {
+     "id": "anything",
+     "type": "textarea",
+     "secs": 35,
+     "label": "Anything else we should know?",
+     "help": "Including anything that bugs you about your current site, if you have one.",
+     "maxLength": 3000
+    }
    ]
   },
   {
    "id": "last",
    "title": "Last bits",
    "when": "!shop",
-   "talk": "Nearly there. Add anything we didn't ask about.",
+   "talk": "Last one. Names only, please: we don't need any passwords.",
    "fields": [
-    { "id": "till_site", "type": "single", "secs": 12, "when": "till", "label": "Should the site show your products from Till?", "options": ["Yes, with prices", "Yes, without prices", "No", "Not sure"] },
-    { "id": "age_check", "type": "single", "secs": 10, "when": "age", "label": "How should the site check visitors are 18 or older?", "options": ["Tick box when it opens", "Ask for a date of birth", "You choose", "Not sure"] },
-    { "id": "anything", "type": "textarea", "secs": 35, "label": "Anything else we should know?", "help": "Including anything that bugs you about your current site, if you have one.", "maxLength": 3000 }
+    {
+     "id": "till_site",
+     "type": "single",
+     "secs": 12,
+     "when": "till",
+     "label": "Should the site show your products from Till?",
+     "options": [
+      "Yes, with prices",
+      "Yes, without prices",
+      "No",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "age_check",
+     "type": "single",
+     "secs": 10,
+     "when": "age",
+     "label": "How should the site check visitors are 18 or older?",
+     "options": [
+      "Tick box when it opens",
+      "Ask for a date of birth",
+      "You choose",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "domain_at",
+     "type": "single",
+     "secs": 10,
+     "label": "Where is your domain name registered?",
+     "help": "Your web address, like yourname.co.za. It's the company you pay for it each year.",
+     "options": [
+      "We don't have one yet",
+      "GoDaddy",
+      "Domains.co.za",
+      "Afrihost",
+      "xneelo",
+      "Not sure"
+     ],
+     "other": true
+    },
+    {
+     "id": "takeover",
+     "type": "single",
+     "secs": 12,
+     "label": "Should we look after your domain and hosting?",
+     "help": "We'd handle renewals and the technical side. We'll agree the cost with you before anything moves.",
+     "options": [
+      "Yes, both",
+      "Only the domain",
+      "Only the hosting",
+      "No, we'll do it ourselves",
+      "Tell me more first"
+     ]
+    },
+    {
+     "id": "anything",
+     "type": "textarea",
+     "secs": 35,
+     "label": "Anything else we should know?",
+     "help": "Including anything that bugs you about your current site, if you have one.",
+     "maxLength": 3000
+    }
    ]
   }
  ],
  "later": [
   "Registered company name and VAT number",
-  "Who looks after your domain name and email?",
+  "Who looks after your email addresses?",
   "Who signs off the design?",
   "Your story in a line or two",
   "Social media links",
-  { "when": "!shop", "label": "Who gets the messages from the website?" },
-  { "when": "shop", "label": "Who gets told about new orders?" },
-  { "when": "shop", "label": "Payment gateway and courier details" },
-  { "when": "shop", "label": "What do you charge for delivery?" },
-  { "when": "shop", "label": "Returns and warranty policy" },
-  { "when": "shop", "label": "Anything that must never appear online?" },
-  { "when": ["shop", "premises"], "label": "Which store packs online orders?" },
-  { "when": ["shop", "premises"], "label": "If store prices differ, which one shows online?" }
+  {
+   "when": "!shop",
+   "label": "Who gets the messages from the website?"
+  },
+  {
+   "when": "shop",
+   "label": "Who gets told about new orders?"
+  },
+  {
+   "when": "shop",
+   "label": "Payment gateway and courier logins"
+  },
+  {
+   "when": "shop",
+   "label": "What do you charge for delivery?"
+  },
+  {
+   "when": "shop",
+   "label": "Returns and warranty policy"
+  },
+  {
+   "when": "shop",
+   "label": "Anything that must never appear online?"
+  },
+  {
+   "when": [
+    "shop",
+    "premises"
+   ],
+   "label": "Which store packs online orders?"
+  },
+  {
+   "when": [
+    "shop",
+    "premises"
+   ],
+   "label": "If store prices differ, which one shows online?"
+  },
+  {
+   "when": "shop",
+   "label": "How customers should pay online (card, instant EFT and so on)"
+  },
+  {
+   "when": "shop",
+   "label": "What to show when something sells out"
+  }
  ]
 }
