@@ -78,6 +78,12 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
   const auth = makeAuth(db);
   const readRaw = makeBodyReader(limits.bodies);
   publicDir = fs.realpathSync(publicDir);
+  const pages = crypto.createHash('sha256');
+  for (const f of fs.readdirSync(publicDir, { recursive: true }).sort()) {
+    const full = path.join(publicDir, f);
+    if (fs.statSync(full).isFile()) pages.update(`${f}\0`).update(fs.readFileSync(full));
+  }
+  const build = pages.digest('hex').slice(0, 12);
 
   // ---- request helpers ----
   const cookieOf = req => Object.fromEntries((req.headers.cookie ?? '').split(';').map(c => c.trim().split('=')).filter(p => p.length === 2));
@@ -208,7 +214,6 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
       'Content-Type': inline ? f.mime : 'application/octet-stream', 'Content-Length': f.size,
       'Content-Disposition': inline ? 'inline' : attachment(f.name),
       'Content-Security-Policy': "default-src 'none'; sandbox; frame-ancestors 'none'",
-      ...(inline && { 'Cache-Control': 'private, max-age=3600', Vary: 'Cookie, X-Client' }),
     });
     if (ctx.req.method === 'HEAD') { await fh.close(); return ctx.res.end(); }
     await pipeline(fh.createReadStream(), ctx.res);
@@ -363,7 +368,6 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
   ];
 
   async function api(ctx) {
-    ctx.res.setHeader('Cache-Control', 'no-store');
     const method = ctx.req.method === 'HEAD' ? 'GET' : ctx.req.method;
     const route = routes.find(([m, re]) => m === method && re.test(ctx.path));
     if (!route) throw notFound();
@@ -400,10 +404,7 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
     try {
       const st = await fh.stat();
       if (!st.isFile()) throw notFound();
-      const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
-      const headers = { 'Content-Type': type, ETag: etag, 'Cache-Control': type.startsWith('font/') ? 'public, max-age=604800' : 'no-cache' };
-      if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
-      res.writeHead(200, { ...headers, 'Content-Length': st.size });
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size });
       if (req.method === 'HEAD') return res.end();
       await pipeline(fh.createReadStream({ autoClose: false }), res);
     } finally { await fh.close(); }
@@ -412,6 +413,8 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
   const server = http.createServer({ requestTimeout: 300e3, headersTimeout: 30e3 }, async (req, res) => {
     for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
     if (cfg.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    res.setHeader('Cache-Control', 'no-store'); // browsers keep no copy of anything, so every visit gets the newest
+    res.setHeader('X-Build', build); // lets a page that was left open see that it is old
     const [urlPath, qs = ''] = req.url.split(/\?(.*)/s);
     const ctx = { req, res, path: urlPath, query: new URLSearchParams(qs) };
     try {

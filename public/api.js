@@ -18,6 +18,24 @@ export const clientUrl = (path, slug = openClient) => (slug ? `${path}${path.inc
 
 const OFFLINE = "We can't reach the server. Check your signal and try again.";
 
+// A page that was left open keeps running the version it started with. When he comes back to it
+// and there is a newer one, load that, but only if nothing on the page would be lost.
+let build = null, outdated = false;
+const seen = (b) => { if (b) { build ??= b; outdated = b !== build; } };
+const typing = () => !!document.querySelector('dialog[open]') || !!document.activeElement?.matches('input,textarea');
+export const filledIn = () => [...document.querySelectorAll('input,textarea')].some((i) => !/^(checkbox|radio|hidden)$/.test(i.type) && i.value && !i.readOnly);
+export function keepCurrent(calm, before = () => {}) {
+  let away = 0, asking = false;
+  const back = async (long) => {
+    if (asking || !long) return;
+    asking = true;
+    try { await api('GET', '/api/me'); } catch { /* next time */ } finally { asking = false; }
+    if (outdated && !document.hidden && calm() && !typing()) { before(); location.reload(); }
+  };
+  addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else back(Date.now() - away > 20000); });
+  addEventListener('pageshow', (e) => back(e.persisted));
+}
+
 export async function me() {
   const r = await api('GET', '/api/me');
   csrf = r.csrf || '';
@@ -61,6 +79,7 @@ export async function api(method, path, body, { keepalive = false, again = true,
     const raw = body instanceof Blob;
     if (body !== undefined) headers['Content-Type'] = raw ? 'application/octet-stream' : 'application/json';
     res = await fetch(path, { method, headers, keepalive, credentials: 'same-origin', signal: stop.signal, body: body === undefined || raw ? body : JSON.stringify(body) });
+    seen(res.headers.get('X-Build'));
     if (res.status !== 204) data = await res.json().catch(() => null);
   } catch {
     throw new ApiError(0, 'offline', OFFLINE);

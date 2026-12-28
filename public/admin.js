@@ -3,7 +3,7 @@
 // Every call about a client names that client itself, so a slow reply or a second tab can
 // never show or change someone else's.
 import { h, icon, lockup, sheet, bytes, plural, when, ask } from './ui.js';
-import { api, me, clientUrl, slugOk, sendBytes, ApiError } from './api.js';
+import { api, me, keepCurrent, filledIn, clientUrl, slugOk, sendBytes, ApiError } from './api.js';
 import { lines, sampleName } from './store.js';
 import { nameLines } from './boot.js';
 import { picture } from './gallery.js';
@@ -441,4 +441,5 @@ async function staffPage() {
     people(list, { title: 'Staff', add: 'Add a staff account', still: true, make: (body) => api('POST', '/api/admin/staff', body) }));
 }
 
+keepCurrent(() => !root.querySelector('.linkbox') && !filledIn()); // a new link is shown only once
 open();

@@ -1,5 +1,5 @@
 import { h, icon, lockup, sheet, ask, passwordField, plural, when } from './ui.js';
-import { api, me, useClient } from './api.js';
+import { api, me, useClient, keepCurrent, filledIn } from './api.js';
 import { Store, answered, count, lines, storeGaps, nounOf, placeName } from './store.js';
 import { Uploads } from './uploads.js';
 import { Sender } from './sender.js';
@@ -516,6 +516,7 @@ addEventListener('visibilitychange', () => {
   store.nudge(); sender.advance();
   if (Date.now() - hiddenAt > 20000 && !relogin) store.refresh().catch((e) => { if (e.status === 401) askLogin(); });
 });
+keepCurrent(() => (!store ? !filledIn() : uploads && !relogin && !store.pending.size && !store.busy && !uploads.active.length && !uploads.failed.length && !sender.want), () => { leaving = true; });
 addEventListener('beforeunload', (e) => {
   if (!store || leaving || !uploads) return;
   store.parting();
