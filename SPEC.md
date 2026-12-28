@@ -101,3 +101,4 @@ Also a header menu: Log out. Contact line: info@bslr.co.za.
 ## API notes: gallery and staff round
 - **GET /api/admin/answers.html** (`?client=<slug>` or `X-Client`): a page to read or print, for a new tab: `<a href="/api/admin/answers.html?client=..." target="_blank" rel="noopener">`. No script; its own CSP.
 - **Questions gone** from the template and Vape Oasis: `mood`, `background`, `f_products`. `f_photos` is now "Photos". Step and total minutes changed with them: always read them from the form.
+- **Invites without an email** (client people only): `POST /api/admin/invites {name}` or `person:{name}` when adding a client. GET `/api/invite/:token` then gives `email:null`, and POST `/api/invite` needs `email` too: 400 `invalid`, or 409 `email_taken` when it already has a login. Until then the person's `email` is null in lists; a new link for them is `{name,user:<id>}`.

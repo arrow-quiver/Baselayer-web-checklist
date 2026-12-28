@@ -145,14 +145,14 @@ async function addPage() {
       const kept = d.flags.includes('premises') ? d.locations.filter((l) => Object.values(l).some((v) => v.trim())) : [];
       const bad = kept.find((l) => !l.name.trim());
       if (bad) return oops('Give each location a name.', places.children[d.locations.indexOf(bad)].querySelector('input'));
-      if (!who.name !== !who.email) return oops('To make a login link we need both a name and an email address.', inputs[who.name ? 1 : 0]);
+      if (who.email && !who.name) return oops('Add their name too, so we can make a login link.', inputs[0]);
       if (!d.flags.length && !d.sure) {
         if (await ask('Nothing ticked', "They'll get the basic questions for a service business. Add anyway?", 'Add client', 'Go back') !== true) return;
         d.sure = true;
       }
       btn.disabled = true;
       try {
-        const r = await api('POST', '/api/admin/clients', { name: d.name.trim(), welcome: d.welcome.trim() || undefined, flags: d.flags, ...(kept.length && { locations: kept }), ...(who.email && { person: who }) });
+        const r = await api('POST', '/api/admin/clients', { name: d.name.trim(), welcome: d.welcome.trim() || undefined, flags: d.flags, ...(kept.length && { locations: kept }), ...(who.name && { person: who }) });
         draft = null;
         const url = urlOf(r.slug);
         if (r.link) fresh = { where: url.slice(url.indexOf('?')), link: r.link, to: who.name, expiresAt: r.expiresAt };
@@ -163,8 +163,8 @@ async function addPage() {
     h('section', { class: 'rev' }, name, wel.el),
     h('section', { class: 'rev' }, h('h2', { class: 'h3' }, 'What applies?'), h('p', { class: 'mute' }, 'This decides which questions they get. It is fixed once the client is added.'), h('ul', { class: 'flags' }, chips)),
     where,
-    h('section', { class: 'rev person-f' }, h('h2', { class: 'h3' }, 'Who fills it in?'), h('p', { class: 'mute' }, "Optional. You get a login link to give them yourself. The portal doesn't email anyone."),
-      h('div', { class: 'grid2' }, box('Name', d.person, 'name', { max: 100 }), box('Email', d.person, 'email', { type: 'email' }))),
+    h('section', { class: 'rev person-f' }, h('h2', { class: 'h3' }, 'Who fills it in?'), h('p', { class: 'mute' }, "Optional. You get a login link to give them yourself. The portal doesn't email anyone. Leave the email empty and they fill in their own."),
+      h('div', { class: 'grid2' }, box('Name', d.person, 'name', { max: 100 }), box('Email (optional)', d.person, 'email', { type: 'email' }))),
     err, h('div', { class: 'row' }, btn, to(home, 'btn big', 'Cancel')));
     frame('Add a client', bandOf(''), lead('Add a client'), form);
   };
@@ -272,16 +272,16 @@ function people(list, { title, make, add, client, still }) {
     e.preventDefault();
     if (btn.disabled) return;
     const body = { name: who.name.trim(), email: who.email.trim() };
-    if (!body.name || !body.email) { err.textContent = 'Add a name and an email address.'; form.querySelectorAll('input')[body.name ? 1 : 0].focus(); return; }
+    if (!body.name || (!client && !body.email)) { err.textContent = client ? 'Add a name.' : 'Add a name and an email address.'; form.querySelectorAll('input')[body.name ? 1 : 0].focus(); return; }
     link(body, btn);
-  } }, h('div', { class: 'grid2' }, box('Name', who, 'name', { max: 100 }), box('Email', who, 'email', { type: 'email' })), err, h('div', { class: 'row' }, btn));
+  } }, h('div', { class: 'grid2' }, box('Name', who, 'name', { max: 100 }), box(client ? 'Email (optional)' : 'Email', who, 'email', { type: 'email', ...(client && { help: 'Leave it empty and they fill in their own.' }) })), err, h('div', { class: 'row' }, btn));
   return h('section', { class: 'rev' }, h('h2', { class: 'h3' }, title),
     list.length > 0 && h('div', {}, list.map((u) => h('div', { class: 'person' },
-      h('div', {}, h('p', {}, u.name, u.email === user.email && h('span', { class: 'mute' }, ' · you')), h('p', { class: 'file-s' }, `${u.email} · ${seenText(u)}`)),
+      h('div', {}, h('p', {}, u.name, u.email === user.email && h('span', { class: 'mute' }, ' · you')), h('p', { class: 'file-s' }, `${u.email || 'No email yet'} · ${seenText(u)}`)),
       still && u.email !== user.email && h('button', { class: 'btn small', type: 'button', 'aria-label': `New link for ${u.name}`, onclick: async (e) => {
         const b = e.currentTarget;
         if (u.active && !u.disabled && await ask(`Make a new link for ${u.name}?`, 'Use this when they forgot their password. The old password works until they open the link and choose a new one.', 'Make a new link', 'Cancel') !== true) return;
-        link({ name: u.name, email: u.email }, b);
+        link(u.email ? { name: u.name, email: u.email } : { name: u.name, user: u.id }, b);
       } }, 'New link'),
       !u.disabled && u.email !== user.email && h('button', { class: 'btn small quiet', type: 'button', 'aria-label': `Switch off ${u.name}`, onclick: async () => {
         if (await ask(`Switch off ${u.name}?`, 'They are logged out right away. A new link switches them back on.', 'Switch off', 'Keep') !== true) return;

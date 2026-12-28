@@ -73,24 +73,27 @@ async function invite(tok, now) {
     session.set('bl:invite', null);
     if (now) { enter(now); return; } // he uses the message as his bookmark: just let him in
     if (e.code === 'link_used') {
-      login(`You've already set your password. ${local.get('bl:last') ? 'Log in to carry on.' : 'Log in with the email address we invited. Not sure which one? Email us.'}`);
+      login(`You've already set your password. ${local.get('bl:last') ? 'Log in to carry on.' : 'Log in with your email address. Not sure which one? Email us.'}`);
       return;
     }
     card('This link has run out', "Links work for seven days. Email us and we'll make you a new one.", h('button', { class: 'btn lime big', type: 'button', onclick: () => login() }, 'Log in instead')).focus();
     return;
   }
-  document.title = `Choose a password · ${PRODUCT}`;
-  const mailIn = h('input', { id: 'email', name: 'username', type: 'email', autocomplete: 'username', readOnly: true });
-  mailIn.value = who.email;
+  const open = !who.email; // invited without an email: he fills in his own
+  document.title = `${open ? 'Create your login' : 'Choose a password'} · ${PRODUCT}`;
+  const mailIn = h('input', { id: 'email', name: 'username', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', readOnly: !open, 'aria-describedby': open && 'email-h' });
+  mailIn.value = who.email || '';
   const pw = passwordField('Choose a password', 'new-password', 'At least 10 characters. A short sentence works well.');
-  const f = form([h('div', { class: 'fld' }, h('label', { htmlFor: 'email' }, 'Email'), mailIn), pw.el], 'Save and start', async () => {
+  const f = form([h('div', { class: 'fld' }, h('label', { htmlFor: 'email' }, open ? 'Your email' : 'Email'), mailIn, open && h('p', { class: 'help', id: 'email-h' }, 'You log in with this next time.')), pw.el], 'Save and start', async () => {
+    const email = mailIn.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { mailIn.focus(); throw new Error(email ? 'Check your email address. Something is missing.' : 'Type your email address.'); }
     if ([...pw.input.value].length < 10) { pw.input.focus(); throw new Error('Make it at least 10 characters.'); }
-    await api('POST', '/api/invite', { token: tok, password: pw.input.value });
+    await api('POST', '/api/invite', { token: tok, password: pw.input.value, ...(open && { email }) });
     session.set('bl:invite', null);
     enter(await me());
   });
-  card(`Hi ${who.name.split(' ')[0]}`, who.client?.name ? `Choose a password and you're in. This is the website checklist for ${who.client.name}.` : "Choose a password and you're in.", f);
-  pw.input.focus();
+  card(`Hi ${who.name.split(' ')[0]}`, who.client?.name ? `${open ? 'Add your email, choose a password' : 'Choose a password'} and you're in. This is the website checklist for ${who.client.name}.` : "Choose a password and you're in.", f);
+  (open ? mailIn : pw.input).focus();
 }
 
 /* ---------- The checklist ---------- */

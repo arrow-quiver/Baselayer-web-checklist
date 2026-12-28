@@ -11,6 +11,7 @@ const usage = `Usage:
   node cli.js list-clients
   node cli.js add-client <name> [premises,shop,till,age]   add a client; list only what applies
   node cli.js invite <email> <name> <client-slug>          print a one-time login link (also resets a password)
+  node cli.js invite - <name> <client-slug>                the same, and they fill in their own email
   node cli.js invite <email> <name> --staff                the same, for a BaseLayer staff account
   node cli.js backup <new folder>                          copy every database and file, safe while running
   node cli.js reset-client <client-slug> --yes              empty a client's checklist; their logins and questions stay
@@ -37,7 +38,7 @@ try {
     withStore(store => {
       const [email, name, who] = args, client = who === '--staff' ? null : find(store, who);
       if (client?.archived_at) throw new Error('That client is archived. Restore it on the staff page first.');
-      const { token } = makeAuth(store.db).createInvite({ email, name, role: client ? 'client' : 'admin', clientId: client?.id ?? null, force: true });
+      const { token } = makeAuth(store.db).createInvite({ email: email === '-' ? '' : email, name, role: client ? 'client' : 'admin', clientId: client?.id ?? null, force: true });
       console.log(`${origin}/invite/${token}`);
       console.error(`For ${client ? client.name : 'BaseLayer staff'}. Works once, for 7 days. Any older unused link for this person has stopped working.`);
     });

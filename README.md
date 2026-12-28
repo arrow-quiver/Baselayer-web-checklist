@@ -43,6 +43,7 @@ node cli.js invite jane@smith.example "Jane" smith-law
 Choices: `premises` (places people visit), `shop` (sells online), `till` (uses Till), `age` (age-restricted products). Leave them out if none apply. Locations can only be filled in on the staff page.
 
 - A login link works once, for 7 days. A new one also resets a forgotten password. Send it privately: whoever opens it first sets the password.
+- Let them fill in their own email: use `-` instead of an address, `node cli.js invite - "Jane" smith-law` (clients only)
 - Another staff account: `node cli.js invite kim@example.com "Kim" --staff`
 - The questions are built from `config/template.json` when the client is added, and kept with that client. Editing the template only affects clients added later.
 

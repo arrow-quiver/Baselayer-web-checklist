@@ -243,8 +243,8 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
       send(res, 200, { name, email, client: client ? { name: client } : null });
     }],
     ['POST', /^\/api\/invite$/, 'any', async ctx => {
-      const { token, password } = await readJson(ctx);
-      logIn(ctx, await auth.acceptInvite(token, password, clientIp(ctx.req)));
+      const { token, password, email } = await readJson(ctx);
+      logIn(ctx, await auth.acceptInvite(token, password, clientIp(ctx.req), email));
     }],
 
     ['GET', /^\/api\/form$/, 'client', ({ res, client: { slug, name, welcome }, list }) =>
@@ -350,9 +350,9 @@ export function createApp({ dataDir, publicDir = path.join(ROOT, 'public'), env 
     ['GET', /^\/api\/admin\/overview$/, 'staff-client', ctx => send(ctx.res, 200, overview(ctx))],
     ['GET', /^\/api\/admin\/history$/, 'staff-client', ({ res, query, list }) => send(res, 200, list.history(query.get('field') ?? ''))],
     ['POST', /^\/api\/admin\/invites$/, 'staff-client', async ctx => {
-      const { name, email, role = 'client' } = await readJson(ctx);
+      const { name, email, user, role = 'client' } = await readJson(ctx);
       if (role !== 'client') throw new HttpError(400, 'invalid', 'Staff are added under Staff accounts.');
-      send(ctx.res, 201, inviteReply(write(ctx, () => auth.createInvite({ name, email, role, clientId: ctx.client.id }))));
+      send(ctx.res, 201, inviteReply(write(ctx, () => auth.createInvite({ name, email, role, userId: user, clientId: ctx.client.id }))));
     }],
     ['GET', /^\/api\/admin\/answers\.html$/, 'staff-link', ctx =>
       send(ctx.res, 200, toHtml(overview(ctx)), 'text/html; charset=utf-8', { 'Content-Security-Policy': PAGE_CSP })],
