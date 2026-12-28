@@ -58,6 +58,15 @@ node cli.js delete-client smith-law --yes
 ```
 This also clears their details from the unused space in `portal.db`. A running portal lets go of the files within 15 seconds. Backups you made earlier still hold their own copies.
 
+## Empty a client's checklist
+Answers, history and files go; the questions and logins stay. Make a backup first.
+```
+node cli.js reset-client smith-law --yes
+```
+
+## Change Vape Oasis's questions
+Edit `config/clients/vape-oasis.json` and raise its `version`. The next start uses the new questions. Answers are kept, and answers to a removed question stay visible to staff.
+
 ## Recover an overwritten answer
 Every replaced answer is kept. Ask the API while logged in as staff: `GET /api/admin/history?field=<question id>` with the header `X-Client: <client slug>`.
 

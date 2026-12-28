@@ -13,6 +13,7 @@ const usage = `Usage:
   node cli.js invite <email> <name> <client-slug>          print a one-time login link (also resets a password)
   node cli.js invite <email> <name> --staff                the same, for a BaseLayer staff account
   node cli.js backup <new folder>                          copy every database and file, safe while running
+  node cli.js reset-client <client-slug> --yes              empty a client's checklist; their logins and questions stay
   node cli.js delete-client <client-slug> --yes            delete a client's answers, files and logins for good`;
 
 const withStore = job => {
@@ -46,6 +47,13 @@ try {
       if (missed.length) console.error(`Not copied, because they were removed or are missing:\n${missed.join('\n')}`);
       if (damaged.length) { console.error(`NOT BACKED UP, these clients can't be read:\n${damaged.join('\n')}`); process.exitCode = 1; }
       console.log(`Backed up to ${dest}`);
+    });
+  } else if (cmd === 'reset-client' && args.length >= 1 && args.length <= 2) {
+    withStore(store => {
+      const client = find(store, args[0]);
+      if (args[1] !== '--yes') throw new Error(`This empties the checklist of ${client.name}: every answer and file goes. Make a backup first, then add --yes.`);
+      store.reset(client);
+      console.log(`Emptied the checklist of ${client.name}. Logins still work.`);
     });
   } else if (cmd === 'delete-client' && args.length >= 1 && args.length <= 2) {
     withStore(store => {

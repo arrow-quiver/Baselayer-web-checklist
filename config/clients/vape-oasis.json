@@ -181,17 +181,6 @@
      ]
     },
     {
-     "id": "menu",
-     "type": "single",
-     "label": "Keep your current menu?",
-     "help": "Devices, Atomisers, E-Liquids, Disposables, Pouches, Coils & Pods, Accessories",
-     "options": [
-      "Keep it",
-      "Change it",
-      "Not sure"
-     ]
-    },
-    {
      "id": "stock_from",
      "type": "multi",
      "label": "Which stores' stock sells online?",
@@ -201,36 +190,57 @@
       "Waterglen",
       "Not sure"
      ]
-    },
-    {
-     "id": "sold_out",
-     "type": "single",
-     "label": "When something sells out",
-     "options": [
-      "Show it as sold out",
-      "Hide it",
-      "Offer \"notify me\"",
-      "Not sure"
-     ]
     }
    ]
   },
   {
    "id": "orders",
-   "title": "Orders and policies",
+   "title": "Payments and domain",
    "minutes": 2,
-   "talk": "Last one. No passwords or bank details needed: we'll sort out Bob Pay and the courier with you later.",
+   "talk": "Last one. Names only, please: no passwords, keys or bank details. We'll sort those out with you later.",
    "fields": [
     {
-     "id": "pay_methods",
-     "type": "multi",
-     "label": "How can customers pay online?",
+     "id": "gateways",
+     "type": "text",
+     "label": "Which payment gateways do you have set up?",
+     "help": "The services that take payments on your website now. List them all.",
+     "placeholder": "Bob Pay, PayFast, Yoco",
+     "maxLength": 300
+    },
+    {
+     "id": "couriers",
+     "type": "text",
+     "label": "Which courier services do you have set up?",
+     "help": "Whatever books or tracks your deliveries now.",
+     "placeholder": "Bob Go, The Courier Guy, Pudo",
+     "maxLength": 300
+    },
+    {
+     "id": "domain_at",
+     "type": "single",
+     "label": "Where is vapeoasis.co.za registered?",
+     "help": "The company you pay for the name each year. An old invoice will show it.",
      "options": [
-      "Card",
-      "Instant EFT",
-      "Manual EFT",
-      "Pay in store on collection",
+      "Shopify",
+      "GoDaddy",
+      "Domains.co.za",
+      "Afrihost",
+      "xneelo",
       "Not sure"
+     ],
+     "other": true
+    },
+    {
+     "id": "takeover",
+     "type": "single",
+     "label": "Should we take over your domain and hosting?",
+     "help": "We'd look after renewals and the technical side. We'll agree the cost with you before anything moves.",
+     "options": [
+      "Yes, both",
+      "Only the domain",
+      "Only the hosting",
+      "No, we'll keep them",
+      "Tell me more first"
      ]
     },
     {
@@ -256,6 +266,10 @@
   }
  ],
  "later": [
+  "How customers should pay online (card, instant EFT and so on)",
+  "Keep or change the current menu?",
+  "What to show when something sells out",
+  "Who looks after the @vapeoasis.co.za email?",
   "What annoys you about your current site?",
   "Brands or products to push",
   "Anything that must never appear online?",
@@ -263,7 +277,6 @@
   "Who gets told about new orders?",
   "Device warranty period",
   "Registered company name and VAT number",
-  "Who looks after vapeoasis.co.za and your email?",
   "Your story in a line or two",
   "Who signs off the design?",
   "How often do your specials change?",
@@ -272,5 +285,6 @@
   "Can customers collect in store?",
   "Product list export from Shopify",
   "Social media links"
- ]
+ ],
+ "version": 2
 }
